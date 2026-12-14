@@ -40,6 +40,9 @@ def write_html_report(results: list[CaseResult], output: str | Path) -> None:
         css_status = "pass" if result.passed else "fail"
         actual = "No response" if result.actual_status is None else str(result.actual_status)
         header_failures = ", ".join(result.header_failures) or "None"
+        request_ok = result.actual_status is not None
+        status_ok = request_ok and result.actual_status == result.expected_status
+        header_ok = result.headers_checked and request_ok and not result.header_failures
         cards.append(
             f'<button class="case-row {css_status}" type="button" data-case="{index}" '
             f'aria-pressed="{"true" if index == 0 else "false"}">'
@@ -64,7 +67,7 @@ def write_html_report(results: list[CaseResult], output: str | Path) -> None:
             f'<li class="{"done" if result.actual_status is not None else "failed"}">'
             f'<span>1</span><div><strong>Send read-only request</strong>'
             f'<small>{escape(result.method)} {escape(result.path)}</small></div></li>'
-            f'<li class="{"done" if result.passed else "failed"}">'
+            f'<li class="{"done" if status_ok else "failed" if request_ok else "skipped"}">'
             f'<span>2</span><div><strong>Compare authorization expectation</strong>'
             f'<small>Expected {result.expected_status} · Actual {escape(actual)}</small></div></li>'
             f'<li class="{"done" if result.passed else "failed"}">'
@@ -109,7 +112,8 @@ h1 {{ font-size:1.65rem; margin:.2rem 0 .35rem; }} .sub {{ color:#667085; margin
 .donut:after {{ content:""; position:absolute; inset:20px; background:white; border-radius:50%; }}
 .legend {{ display:grid; gap:9px; color:#596579; font-size:.86rem; }}
 .legend span:before {{ content:""; display:inline-block; width:9px; height:9px; border-radius:2px;
-  background:var(--swatch); margin-right:9px; }} .legend b {{ color:#263244; margin-left:5px; }}\n.chart-note {{ color:#8490a0; font-size:.72rem; margin:14px 0 0; }}
+  background:var(--swatch); margin-right:9px; }} .legend b {{ color:#263244; margin-left:5px; }}
+.chart-note {{ color:#8490a0; font-size:.72rem; margin:14px 0 0; }}\n.chart-note {{ color:#8490a0; font-size:.72rem; margin:14px 0 0; }}
 .content {{ display:grid; grid-template-columns:minmax(260px, .72fr) minmax(0, 1.8fr);
   gap:14px; margin-top:18px; align-items:start; }}
 .panel {{ background:white; border:1px solid #e3e8ef; border-radius:12px; overflow:hidden; }}
@@ -140,6 +144,7 @@ input[type=search] {{ width:100%; padding:10px 12px; border:1px solid #d8dee8; b
 .steps li>span {{ width:25px; height:25px; display:grid; place-items:center; border-radius:50%;
   background:#e7f7ef; color:#138253; font-weight:750; font-size:.8rem; }}
 .steps li.failed>span {{ background:#fdebed; color:#bf3e48; }}
+.steps li.skipped>span {{ background:#eaf0f6; color:#64748b; }}
 .steps small {{ display:block; color:#7a8696; margin-top:3px; overflow-wrap:anywhere; }}
 footer {{ color:#8490a0; font-size:.78rem; margin-top:22px; }}
 .empty {{ color:#778296; padding:18px; }} [hidden] {{ display:none !important; }}
@@ -163,11 +168,11 @@ aria-label="{passed} passed, {failed} failed, {skipped} skipped"></div><div clas
 <span style="--swatch:#1ca66d">Pass <b>{passed}</b></span>
 <span style="--swatch:#d9535d">Fail <b>{failed}</b></span>
 <span style="--swatch:#3988d8">Skip <b>{skipped}</b></span></div></div></div>
-<div class="chart-card"><h2>Evaluation stages</h2><div class="chart-layout"><div class="donut" role="img"
-aria-label="Three evaluation stages per test"></div><div class="legend">
-<span style="--swatch:#1ca66d">Request dispatch</span>
-<span style="--swatch:#d9535d">Status comparison</span>
-<span style="--swatch:#3988d8">Header evaluation</span></div></div></div>
+<div class="chart-card"><h2>Steps ({step_total})</h2><div class="chart-layout"><div class="donut" role="img"
+aria-label="{step_pass} passed, {step_fail} failed, {step_skip} skipped steps" style="background:conic-gradient(#1ca66d 0 {step_pass_pct}%, #d9535d {step_pass_pct}% {step_pass_pct + step_fail_pct}%, #3988d8 {step_pass_pct + step_fail_pct}% 100%)"></div><div class="legend">
+<span style="--swatch:#1ca66d">Pass <b>{step_pass}</b></span>
+<span style="--swatch:#d9535d">Fail <b>{step_fail}</b></span>
+<span style="--swatch:#3988d8">Skip <b>{step_skip}</b></span></div></div><p class="chart-note">Each case has request and status checks; header evaluation is skipped unless configured.</p></div>
 </section>
 <section class="content">
 <div class="panel"><div class="panel-head"><h2>Tests ({total})</h2>
