@@ -135,7 +135,7 @@ cases:
         expected_status: 200
 ```
 
-The runner expands this into separately identified checks before making any requests. Each matrix entry must provide a unique safe `suffix`, an environment-variable `role`, and an explicit `expected_status`. This does not guess authorization policy: the maintainer must define the expected result for each test identity. See [examples/role-matrix.yaml](examples/role-matrix.yaml).
+The runner expands this into separately identified checks before making any requests. Each matrix entry must provide a unique safe `suffix`, an environment-variable `role`, and an explicit `expected_status`. This does not guess authorization policy: the maintainer must define the expected result for each test identity. See [examples/role-matrix.yaml](examples/role-matrix.yaml). With the local mock API running, set `TEST_USER_A_TOKEN=demo-user-token` and `TEST_ADMIN_TOKEN=demo-admin-token`, then run `python -m authz_kit run examples/role-matrix.yaml --base-url http://127.0.0.1:8080 --allow-host 127.0.0.1`.
 
 ## Safety boundaries
 
