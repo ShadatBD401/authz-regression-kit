@@ -32,7 +32,9 @@ def test_html_report_contains_dashboard_summary_and_filters(tmp_path):
     assert "<span>Total tests</span><strong>2</strong>" in html
     assert "<span>Passed</span><strong>1</strong>" in html
     assert "<span>Failed</span><strong>1</strong>" in html
-    assert "Evaluation stages" in html
+    assert "Steps (6)" in html
+    assert 'aria-label="4 passed, 2 failed, 0 skipped steps"' in html
+    assert "Evaluation stages" not in html
     assert "case-search" in html
     assert "Execution steps" in html
     assert "Missing credentials are failures, not skips" in html
