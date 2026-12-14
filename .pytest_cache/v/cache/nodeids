@@ -1,0 +1,7 @@
+[
+  "tests/test_runner.py::test_accepts_local_http",
+  "tests/test_runner.py::test_rejects_duplicate_ids",
+  "tests/test_runner.py::test_rejects_mutating_method",
+  "tests/test_runner.py::test_rejects_non_allowlisted_host",
+  "tests/test_runner.py::test_rejects_plain_http_remote_host"
+]
