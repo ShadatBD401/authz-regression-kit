@@ -36,12 +36,22 @@ def generate_cases(spec_path: str | Path) -> list[dict]:
     generated: list[dict] = []
     seen_ids: set[str] = set()
     for route, path_item in paths.items():
-        if (\n            not isinstance(route, str)\n            or not route.startswith("/")\n            or route.startswith("//")\n            or "?" in route\n            or "#" in route\n            or "\\\\" in route\n            or any(ord(char) < 32 or ord(char) == 127 for char in route)\n        ):
+        if (
+            not isinstance(route, str)
+            or not route.startswith("/")
+            or route.startswith("//")
+            or "?" in route
+            or "#" in route
+            or "\\" in route
+            or any(ord(char) < 32 or ord(char) == 127 for char in route)
+        ):
             raise ValueError(f"Invalid OpenAPI path: {route!r}")
         if not isinstance(path_item, dict):
             continue
 
         for method, operation in path_item.items():
+            if not isinstance(method, str):
+                continue
             if method.lower() not in {
                 "get", "head", "options", "post", "put", "patch", "delete", "trace"
             }:
