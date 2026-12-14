@@ -75,6 +75,8 @@ The dashboard illustration shows the layout of the generated standalone HTML rep
 
 ![Case outcome report](docs/images/report-preview.svg)
 
+![Test-plan detail report](docs/images/test-plan-detail-preview.svg)
+
 ![Terminal output preview](docs/images/terminal-report.svg)
 
 ### Main execution sequence
