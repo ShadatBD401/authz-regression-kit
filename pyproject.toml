@@ -13,7 +13,7 @@ authors = [{name = "ShadatBD401"}]
 dependencies = ["httpx>=0.27,<1", "PyYAML>=6,<7"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<9", "ruff>=0.6"]
+dev = ["pytest>=9.0.3,<10", "ruff>=0.6"]
 
 [project.scripts]
 authz-kit = "authz_kit.cli:main"
