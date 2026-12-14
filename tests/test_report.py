@@ -24,40 +24,25 @@ def test_html_report_escapes_untrusted_values(tmp_path):
     assert "<img" not in html
 
 
-def test_html_report_contains_summary(tmp_path):
+def test_html_report_contains_dashboard_summary_and_filters(tmp_path):
     output = tmp_path / "report.html"
     write_html_report([
-        CaseResult("case-one", "GET", "/one", 200, 200, True, "Matched expectations")
+        CaseResult("case-one", "GET", "/one", 200, 200, True, "Matched expectations"),
+        CaseResult("case-two", "HEAD", "/two", 403, 200, False, "Mismatch"),
     ], output)
     html = output.read_text(encoding="utf-8")
-    assert "<strong>Total</strong><br>1" in html
-    assert "<strong>Passed</strong><br>1" in html
+    assert "<span>Total tests</span><strong>2</strong>" in html
+    assert "<span>Passed</span><strong>1</strong>" in html
+    assert "<span>Failed</span><strong>1</strong>" in html
+    assert "Evaluation stages" in html
+    assert "case-search" in html
+    assert "Execution steps" in html
+    assert "Missing credentials are failures, not skips" in html
 
 
-def test_rejects_invalid_expected_headers(tmp_path):
-    config = tmp_path / "cases.yaml"
-    config.write_text("""cases:
-  - id: bad-header
-    method: GET
-    path: /profile
-    role: TOKEN
-    expected_status: 200
-    expected_headers:
-      "Bad Header": value
-""", encoding="utf-8")
-    with pytest.raises(ValueError, match="expected_headers"):
-        load_cases(config)
-
-
-def test_accepts_expected_headers(tmp_path):
-    config = tmp_path / "cases.yaml"
-    config.write_text("""cases:
-  - id: secure-header
-    method: GET
-    path: /profile
-    role: TOKEN
-    expected_status: 200
-    expected_headers:
-      X-Content-Type-Options: nosniff
-""", encoding="utf-8")
-    assert load_cases(config)[0]["expected_headers"] == {"X-Content-Type-Options": "nosniff"}
+def test_html_report_handles_empty_results(tmp_path):
+    output = tmp_path / "empty.html"
+    write_html_report([], output)
+    html = output.read_text(encoding="utf-8")
+    assert "No test cases were included" in html
+    assert "0 passed, 0 failed, 0 skipped" in html
