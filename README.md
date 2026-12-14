@@ -116,6 +116,27 @@ cases:
 
 The `role` field is an environment-variable name, not a role label. Set the variable in the process environment. Never put real tokens in YAML, source code, issues, logs, or screenshots.
 
+## Role-matrix and cross-account checks
+
+A single request path can be tested with multiple synthetic identities and different expected outcomes:
+
+```yaml
+cases:
+  - id: cross-account-profile
+    method: GET
+    path: /api/users/synthetic-user-b
+    description: User A must not read User B's profile; an administrator may.
+    role_matrix:
+      - suffix: user-a
+        role: TEST_USER_A_TOKEN
+        expected_status: 403
+      - suffix: administrator
+        role: TEST_ADMIN_TOKEN
+        expected_status: 200
+```
+
+The runner expands this into separately identified checks before making any requests. Each matrix entry must provide a unique safe `suffix`, an environment-variable `role`, and an explicit `expected_status`. This does not guess authorization policy: the maintainer must define the expected result for each test identity. See [examples/role-matrix.yaml](examples/role-matrix.yaml).
+
 ## Safety boundaries
 
 - Only test systems for which you have explicit authorization.
