@@ -24,6 +24,10 @@ This is a visual explanation of the safe CLI pipeline. It does not mean the repo
 
 ![Case outcome report](images/report-preview.svg)
 
+### Test-plan detail and execution-step table
+
+![Test-plan detail report](images/test-plan-detail-preview.svg)
+
 ### CLI terminal output
 
 ![Terminal output preview](images/terminal-report.svg)
