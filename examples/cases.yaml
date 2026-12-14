@@ -1,5 +1,5 @@
 cases:
-  - id: anonymous-cannot-read-private-profile
+  - id: authenticated-user-can-read-own-profile
     method: GET
     path: /api/private/profile
     role: TEST_USER_A_TOKEN
