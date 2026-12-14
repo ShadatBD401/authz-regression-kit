@@ -1,131 +1,91 @@
+<div align="center">
+
 # AuthZ Regression Kit
 
-A configuration-driven regression test runner for verifying **known API authorization expectations** against systems you own or are explicitly authorized to test.
+**Repeatable, configuration-driven authorization checks for APIs you own.**
 
-It is intended for repeatable checks in development and CI—not internet-wide scanning, endpoint discovery, exploitation, or proof of bounty eligibility.
+[![CI](https://github.com/ShadatBD401/authz-regression-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/ShadatBD401/authz-regression-kit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 
-## Why this exists
+</div>
 
-Authorization defects such as broken object-level authorization (BOLA/IDOR) and broken function-level authorization can reappear when application code changes. This project lets a team encode expected outcomes for representative test identities and rerun those checks as part of its release process.
+AuthZ Regression Kit turns expected API access-control behavior into version-controlled test cases. Define synthetic identities, endpoints, and expected HTTP outcomes once; run checks locally or in CI to catch authorization regressions before release.
 
-## Current capabilities
+> **Use only on systems you own or are explicitly authorized to test.** This is a regression-testing tool, not an internet scanner, exploitation framework, or vulnerability-discovery service.
 
-- YAML-defined checks with explicit method, path, role, and expected HTTP status.
-- Credentials loaded from environment variables; no credentials stored in case files.
-- Exact hostname allow-list with HTTPS required for non-loopback targets.
-- Only GET, HEAD, and OPTIONS requests are accepted by default.
-- Redirects are not followed and TLS certificate verification stays enabled.
-- JSON and optional standalone HTML reports; report fields are HTML-escaped.
-- Optional exact response-header assertions (mismatch names only in reports).
-- Non-zero process exit when expectations fail.
-- Local synthetic API example and automated tests.
-- GitHub Actions workflow for tests and linting across Python versions.
+## Key capabilities
 
-## Requirements and installation
+- YAML-defined checks with explicit method, path, identity, and expected HTTP status.
+- Credentials loaded from environment variables; no tokens in case files.
+- Role-matrix expansion for cross-account checks across synthetic identities.
+- OpenAPI 3.0/3.1 importer for operations explicitly annotated with `x-authz-regression`.
+- JSON and standalone HTML reports; dynamic HTML values are escaped.
+- Optional exact response-header assertions; reports expose mismatch names, not values.
+- Exact hostname allow-list, HTTPS for non-loopback targets, GET/HEAD/OPTIONS only, no redirects, TLS verification enabled.
+- CI test matrix, Ruff linting, pip-audit dependency scan, and Dependabot updates.
 
-Python 3.10 or newer is required.
+## How it works
+
+![AuthZ Regression Kit workflow](docs/images/architecture.svg)
+
+1. Define an expected authorization rule in YAML, or generate a starting point from annotated OpenAPI operations.
+2. Supply synthetic test credentials through environment variables or CI secrets.
+3. Run the CLI against an explicitly allow-listed environment.
+4. Compare actual outcomes with the expected outcomes you authored.
+5. Review JSON/HTML reports and fail the pipeline when a regression is detected.
+
+## Quick start
+
+Python 3.10 or newer:
 
 ```bash
 python -m venv .venv
 # Windows PowerShell:
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 # macOS/Linux:
 source .venv/bin/activate
-
 python -m pip install -e ".[dev]"
 ```
 
-## Run the local demonstration
+Set a synthetic token in the shell running the command:
 
-Start the mock API in one terminal:
-
-```bash
-python examples/mock_api.py
+```powershell
+$env:TEST_USER_A_TOKEN = "your-synthetic-user-token"
 ```
 
-In a second terminal, set the synthetic token and run the checks:
-
-```bash
-# Windows PowerShell
-$env:TEST_USER_A_TOKEN = "demo-user-token"
-
-# macOS/Linux
-export TEST_USER_A_TOKEN="demo-user-token"
-
-python -m authz_kit run examples/cases.yaml \\
-  --base-url http://127.0.0.1:8080 \\
-  --allow-host 127.0.0.1
-```
-
-The sample server binds only to loopback and uses a deliberately fake token.
-
-## Generate cases from OpenAPI
-
-The importer reads OpenAPI 3.0.x and 3.1.x YAML or JSON files. A complete synthetic example is available in [examples/openapi.yaml](examples/openapi.yaml). It does not make network requests, resolve remote references, infer authorization policy, or guess expected status codes. Only operations explicitly annotated with `x-authz-regression` are converted.
-
-Example annotation:
-
-```yaml
-paths:
-  /users/{userId}:
-    get:
-      summary: Read a user
-      x-authz-regression:
-        checks:
-          - id: user-cannot-read-other-profile
-            role: TEST_USER_A_TOKEN
-            expected_status: 403
-            path_params:
-              userId: synthetic-other-user
-```
-
-Every generated check must explicitly provide its ID, credential environment-variable name, and expected status. Every OpenAPI path parameter must have an explicit synthetic `path_params` value. Values are URL-encoded before being written to the generated configuration.
-
-Generate a case file:
-
-```bash
-authz-kit generate-openapi openapi.yaml --output examples/cases.generated.yaml
-```
-
-Review the generated YAML before running it. The importer accepts only GET, HEAD, and OPTIONS annotations; annotating a state-changing method is an error.
-
-## Case configuration
-
-See [examples/cases.yaml](examples/cases.yaml). Each case has:
-
-| Field | Meaning |
-|---|---|
-| `id` | Unique, stable identifier (letters, digits, dot, underscore, hyphen). |
-| `method` | `GET`, `HEAD`, or `OPTIONS`. |
-| `path` | Absolute URL path beginning with `/`; query strings are not configured here. |
-| `role` | Name of an environment variable containing a bearer token. |
-| `expected_status` | Expected HTTP status code from 100 to 599. |
-| `description` | Optional human-readable purpose of the check. |
-
-Example:
+Create a case:
 
 ```yaml
 cases:
-  - id: user-cannot-read-another-users-profile
+  - id: regular-user-denied-admin-route
     method: GET
-    path: /api/users/other-user
+    path: /api/admin/health
     role: TEST_USER_A_TOKEN
     expected_status: 403
-    description: A regular user must not read another user's private profile.
+    description: A regular user must not access an administrator-only route.
 ```
 
-The `role` field is an environment-variable name, not a role label. Set the variable in the process environment. Never put real tokens in YAML, source code, issues, logs, or screenshots.
+Run it:
 
-## Role-matrix and cross-account checks
+```bash
+authz-kit run cases.yaml \
+  --base-url https://staging.example.test \
+  --allow-host staging.example.test \
+  --json-report authz-report.json \
+  --html-report authz-report.html
+```
 
-A single request path can be tested with multiple synthetic identities and different expected outcomes:
+The hostname must exactly match the base URL hostname. HTTPS is required for non-loopback targets. Redirects are not followed. See the [functional guide](docs/FUNCTIONAL_GUIDE.md) for the full walkthrough.
+
+## Cross-account checks
 
 ```yaml
 cases:
   - id: cross-account-profile
     method: GET
     path: /api/users/synthetic-user-b
-    description: User A must not read User B's profile; an administrator may.
+    description: User A cannot read User B's profile; administrator can.
     role_matrix:
       - suffix: user-a
         role: TEST_USER_A_TOKEN
@@ -135,42 +95,39 @@ cases:
         expected_status: 200
 ```
 
-The runner expands this into separately identified checks before making any requests. Each matrix entry must provide a unique safe `suffix`, an environment-variable `role`, and an explicit `expected_status`. This does not guess authorization policy: the maintainer must define the expected result for each test identity. See [examples/role-matrix.yaml](examples/role-matrix.yaml). With the local mock API running, set `TEST_USER_A_TOKEN=demo-user-token` and `TEST_ADMIN_TOKEN=demo-admin-token`, then run `python -m authz_kit run examples/role-matrix.yaml --base-url http://127.0.0.1:8080 --allow-host 127.0.0.1`.
+The runner expands this into distinct checks. **Expected statuses are supplied by the maintainer**; the tool does not infer authorization policy. See [examples/role-matrix.yaml](examples/role-matrix.yaml).
 
-## Safety boundaries
+## OpenAPI-assisted generation
 
-- Only test systems for which you have explicit authorization.
-- The runner requires an exact hostname allow-list match.
-- HTTPS is required except for loopback addresses used by local demos.
-- Only GET, HEAD, and OPTIONS are enabled by default; no state-changing methods.
-- Redirects are disabled to avoid silently sending credentials to another host.
-- TLS verification is enabled.
-- The runner does not crawl, discover endpoints, fuzz, or create test data.
-- Prefer synthetic accounts and non-production environments.
+The importer supports OpenAPI 3.0.x and 3.1.x YAML/JSON. It only converts operations explicitly annotated with `x-authz-regression`; it does not crawl a live API, fetch remote references, or guess expected status codes.
 
-These controls reduce accidental risk; they do not replace authorization, test planning, or review of the target environment.
-
-## Reports and exit codes
-
-The default output is `authz-report.json`; override it with `--json-report`. Add `--html-report authz-report.html` to write a standalone HTML report. Dynamic values are HTML-escaped; reports do not include response bodies or bearer tokens.
-
-Cases may optionally assert response headers:
-
-```yaml
-expected_headers:
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
+```bash
+authz-kit generate-openapi openapi.yaml --output authz-cases.generated.yaml
 ```
 
-Header names are case-insensitive. A mismatch fails the case, and the report lists only the mismatched header names—not their values.
+Review generated YAML before execution. See [examples/openapi.yaml](examples/openapi.yaml).
 
-- `0`: every check matched its expected status.
-- `1`: at least one check failed or lacked a required credential.
-- `2`: invalid invocation or configuration.
+## Report preview
 
-Reports contain case metadata and status outcomes, not response bodies or bearer tokens.
+![Illustrative report preview](docs/images/report-preview.svg)
 
-## Development
+The preview is illustrative, with fictional data—not a captured run. JSON is written by default; add `--html-report` for a standalone report. Reports do not include response bodies or bearer tokens.
+
+Exit codes: `0` all checks matched; `1` a check failed or lacked a required credential; `2` invalid invocation/configuration.
+
+## Security boundaries
+
+- Only GET, HEAD, and OPTIONS are accepted.
+- Exact hostname allow-list is required.
+- HTTPS is required except for loopback addresses used by local demos.
+- Redirect following is disabled; TLS verification is enabled.
+- Credentials are read from environment variables.
+- No crawling, fuzzing, endpoint discovery, or test-data creation.
+- Automated tests should use the included synthetic API and fake credentials.
+
+These controls reduce accidental risk; they do not grant authorization or replace a target-specific test plan. Read [SECURITY.md](SECURITY.md) and [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
+
+## Development and validation
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -178,20 +135,34 @@ pytest -q
 ruff check .
 ```
 
-Pull requests run the same tests and lint checks through GitHub Actions. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+The development branch's recorded CI run completed 47 tests on each of Python 3.10, 3.11, 3.12, and 3.13; pip-audit and Ruff also passed in the Python 3.12 job. See [CI run 49334973395](https://github.com/ShadatBD401/authz-regression-kit/actions/runs/49334973395).
+
+## Documentation
+
+- [Functional guide](docs/FUNCTIONAL_GUIDE.md)
+- [Architecture and design](docs/ARCHITECTURE.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Repository security review](SECURITY_AUDIT.md)
+- [Changelog](CHANGELOG.md)
 
 ## Roadmap
 
-- [x] Read-only OpenAPI 3.x operation importer with explicit expected-status annotations.
-- [ ] Role and cross-account scenario templates.
-- [x] Optional response-header assertions.
-- [x] Standalone HTML report output.
-- [ ] Release automation and package publishing.
+- [x] YAML authorization regression cases
+- [x] Annotated OpenAPI 3.x importer
+- [x] Role-matrix expansion for cross-account scenarios
+- [x] JSON and standalone HTML reporting
+- [x] Optional response-header assertions
+- [x] Host allow-list and read-only request restrictions
+- [x] CI tests, linting, dependency audit, Dependabot
+- [ ] Publish a reviewed stable release and package
+- [ ] Add more local fixtures for object- and function-level authorization patterns
+- [ ] Invite and onboard external contributors
 
 ## Contributing
 
-Issues and pull requests are welcome. Include a minimal reproducible example, do not share secrets or customer data, and add tests for behavioral changes.
+Issues, documentation improvements, and focused pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Use synthetic data; never publish secrets, customer information, or private endpoints.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
