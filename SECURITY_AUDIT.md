@@ -31,7 +31,7 @@ Not reviewed or not verifiable through the connected integration:
 
 ## Findings
 
-### R-04 — Vulnerable pytest version in the development dependency range\n\n**Severity:** Medium (CVSS 3.1: 6.8; local attack vector)  \n**Affected component:** pytest development/test dependency; not a runtime dependency of the installed AuthZ Regression Kit.  \n**Evidence:** The first CI dependency audit installed pytest 8.4.2 due to the project's `pytest>=8,<9` development constraint. `pip-audit` reported `PYSEC-2026-1845` / `GHSA-6w46-j5rx-g56g` (alias `CVE-2025-71176`). The advisory states that pytest versions through 9.0.2 on Unix use predictable `/tmp/pytest-of-{user}` directory naming, potentially allowing local denial of service or privilege escalation. The fix is pytest 9.0.3. [OSV advisory](https://osv.dev/vulnerability/PYSEC-2026-1845).  \n**Impact:** Developers or CI runners using the vulnerable pytest version may be exposed to a local filesystem attack when running tests on affected Unix systems. This is not an unauthenticated remote vulnerability in the toolkit.  \n**Remediation:** Require pytest 9.0.3 or later and rerun dependency audit and tests.  \n**Status:** Fixed in this branch by raising the development dependency floor to 9.0.3. A clean post-fix audit run is pending.\n\n### No confirmed critical/high-severity issue identified in reviewed source
+### R-04 — Vulnerable pytest version in the development dependency range\n\n**Severity:** Medium (CVSS 3.1: 6.8; local attack vector)  \n**Affected component:** pytest development/test dependency; not a runtime dependency of the installed AuthZ Regression Kit.  \n**Evidence:** The first CI dependency audit installed pytest 8.4.2 due to the project's `pytest>=8,<9` development constraint. `pip-audit` reported `PYSEC-2026-1845` / `GHSA-6w46-j5rx-g56g` (alias `CVE-2025-71176`). The advisory states that pytest versions through 9.0.2 on Unix use predictable `/tmp/pytest-of-{user}` directory naming, potentially allowing local denial of service or privilege escalation. The fix is pytest 9.0.3. [OSV advisory](https://osv.dev/vulnerability/PYSEC-2026-1845).  \n**Impact:** Developers or CI runners using the vulnerable pytest version may be exposed to a local filesystem attack when running tests on affected Unix systems. This is not an unauthenticated remote vulnerability in the toolkit.  \n**Remediation:** Require pytest 9.0.3 or later and rerun dependency audit and tests.  \n**Status:** Fixed. The development dependency floor is now pytest 9.0.3, and the successful CI audit reported no known vulnerabilities.\n\n### No confirmed critical/high-severity issue identified in reviewed source
 
 No reproducible critical or high-severity exploit was established in the reviewed source files. Do not interpret this as a clean security certification.
 
@@ -41,7 +41,7 @@ No reproducible critical or high-severity exploit was established in the reviewe
 **Evidence:** No `.github/dependabot.yml` was present on the reviewed baseline.  
 **Impact:** Vulnerable dependency ranges may remain unnoticed until a maintainer manually checks upstream advisories.  
 **Remediation:** Add weekly Dependabot updates for Python dependencies and GitHub Actions. Run an automated dependency audit in CI.  
-**Status:** Addressed in this development branch by adding Dependabot configuration and a `pip-audit` CI step. The first completed audit run is still required before claiming a clean dependency scan.
+**Status:** Addressed in this development branch by adding weekly Dependabot configuration and a `pip-audit` CI step. The successful post-fix audit reported no known vulnerabilities.
 
 ### R-02 — GitHub Actions are referenced by mutable version tags
 
@@ -49,7 +49,7 @@ No reproducible critical or high-severity exploit was established in the reviewe
 **Evidence:** The workflow references `actions/setup-python@v5`, a version tag rather than a full commit SHA.  
 **Impact:** A mutable action tag is a weaker integrity boundary than a commit-SHA pin.  
 **Remediation:** Pin third-party actions to reviewed full commit SHAs and let Dependabot propose controlled updates.  
-**Status:** Documented for follow-up; not represented as an exploitable vulnerability.
+**Status:** Addressed in this branch by pinning `actions/setup-python` to the reviewed v6.2.0 commit SHA; Dependabot is configured to propose future action updates.
 
 ### R-03 — Repository security controls could not be fully verified
 
