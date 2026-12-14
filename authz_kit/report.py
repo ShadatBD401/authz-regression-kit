@@ -35,8 +35,8 @@ def write_html_report(results: list[CaseResult], output: str | Path) -> None:
     cards: list[str] = []
     details: list[str] = []
     for index, result in enumerate(results):
-        status = "PASS" if header_ok else "FAIL"
-        css_status = "pass" if header_ok else "fail"
+        status = "PASS" if result.passed else "FAIL"
+        css_status = "pass" if result.passed else "fail"
         actual = "No response" if result.actual_status is None else str(result.actual_status)
         header_failures = ", ".join(result.header_failures) or "None"
         request_ok = result.actual_status is not None
