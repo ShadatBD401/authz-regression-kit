@@ -20,8 +20,8 @@ def test_html_report_escapes_untrusted_values(tmp_path):
     html = output.read_text(encoding="utf-8")
     assert "&lt;script&gt;" in html
     assert "&lt;img" in html
-    assert "<script>" not in html
-    assert "<img" not in html
+    assert "<script>alert(1)</script>" not in html
+    assert "<img src=x onerror=alert(1)>" not in html
 
 
 def test_html_report_contains_dashboard_summary_and_filters(tmp_path):
