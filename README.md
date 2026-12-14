@@ -57,6 +57,36 @@ python -m authz_kit run examples/cases.yaml \\
 
 The sample server binds only to loopback and uses a deliberately fake token.
 
+## Generate cases from OpenAPI
+
+The importer reads OpenAPI 3.0.x and 3.1.x YAML or JSON files. It does not make network requests, resolve remote references, infer authorization policy, or guess expected status codes. Only operations explicitly annotated with `x-authz-regression` are converted.
+
+Example annotation:
+
+```yaml
+paths:
+  /users/{userId}:
+    get:
+      summary: Read a user
+      x-authz-regression:
+        checks:
+          - id: user-cannot-read-other-profile
+            role: TEST_USER_A_TOKEN
+            expected_status: 403
+            path_params:
+              userId: synthetic-other-user
+```
+
+Every generated check must explicitly provide its ID, credential environment-variable name, and expected status. Every OpenAPI path parameter must have an explicit synthetic `path_params` value. Values are URL-encoded before being written to the generated configuration.
+
+Generate a case file:
+
+```bash
+authz-kit generate-openapi openapi.yaml --output examples/cases.generated.yaml
+```
+
+Review the generated YAML before running it. The importer accepts only GET, HEAD, and OPTIONS annotations; annotating a state-changing method is an error.
+
 ## Case configuration
 
 See [examples/cases.yaml](examples/cases.yaml). Each case has:
@@ -119,7 +149,7 @@ Pull requests run the same tests and lint checks through GitHub Actions. See [CO
 
 ## Roadmap
 
-- [ ] Read-only OpenAPI 3.x operation importer with explicit expected-status annotations.
+- [x] Read-only OpenAPI 3.x operation importer with explicit expected-status annotations.
 - [ ] Role and cross-account scenario templates.
 - [ ] Optional response-header assertions.
 - [ ] HTML report output.
