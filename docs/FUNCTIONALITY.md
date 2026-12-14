@@ -10,6 +10,10 @@ It is deliberately a small regression runner. It is not a scanner, crawler, fuzz
 
 ![Request and reporting flow](assets/request-flow.svg)
 
+### Example terminal output
+
+![Illustrative local demo output](assets/terminal-preview.svg)
+
 ## 3. Installation
 
 Requirements: Python 3.10 or newer.
