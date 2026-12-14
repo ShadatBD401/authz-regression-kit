@@ -121,7 +121,7 @@ Exit codes: `0` all checks matched; `1` a check failed or lacked a required cred
 
 ## Visual tour
 
-The repository includes five complementary visuals: architecture, the workflow workspace, the interactive report layout, a case-outcome report, and terminal output. These are repository-hosted SVG illustrations; any sample values shown are fictional.
+The repository includes six complementary visuals: architecture, the workflow workspace, the interactive report layout, case-level outcome details, the test-plan detail table, and terminal output. These are repository-hosted SVG illustrations; any sample values shown are fictional.
 
 ### 1. Architecture
 
