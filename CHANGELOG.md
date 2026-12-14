@@ -4,6 +4,10 @@ All notable project changes are documented here.
 
 ## Unreleased
 
+### v0.2.0 development candidate
+- Hardened configuration and target validation, added an explicitly annotated OpenAPI importer, and added a Python 3.10–3.13 CI matrix.
+- Expanded the automated suite to cover local HTTP execution and OpenAPI conversion.
+
 ### Added
 - Expanded validation tests for configuration, host allow-listing, and local HTTP execution.
 - GitHub Actions CI across supported Python versions.
