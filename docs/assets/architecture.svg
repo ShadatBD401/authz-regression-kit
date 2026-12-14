@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="500" viewBox="0 0 1120 500" role="img" aria-labelledby="t d">
+<title id="t">AuthZ Regression Kit architecture</title><desc id="d">YAML cases and environment credentials flow into the CLI, target guard and HTTP runner, then into status comparison and JSON reporting.</desc>
+<rect width="1120" height="500" rx="24" fill="#0b1220"/>
+<text x="56" y="58" fill="#f8fafc" font-family="Arial,sans-serif" font-size="28" font-weight="700">AuthZ Regression Kit</text>
+<text x="56" y="88" fill="#a8b5ca" font-family="Arial,sans-serif" font-size="15">A controlled, configuration-driven authorization regression workflow</text>
+<g font-family="Arial,sans-serif">
+<rect x="56" y="160" width="220" height="116" rx="16" fill="#17263d" stroke="#4b80c5" stroke-width="2"/>
+<text x="76" y="195" fill="#dbeafe" font-size="18" font-weight="700">Inputs</text><text x="76" y="225" fill="#cbd5e1" font-size="14">YAML test cases</text><text x="76" y="249" fill="#cbd5e1" font-size="14">Environment tokens</text>
+<rect x="336" y="160" width="200" height="116" rx="16" fill="#1b2b42" stroke="#60a5fa" stroke-width="2"/>
+<text x="356" y="195" fill="#dbeafe" font-size="18" font-weight="700">CLI + guard</text><text x="356" y="225" fill="#cbd5e1" font-size="14">Config validation</text><text x="356" y="249" fill="#cbd5e1" font-size="14">Exact host allow-list</text>
+<rect x="596" y="160" width="200" height="116" rx="16" fill="#1b2b42" stroke="#60a5fa" stroke-width="2"/>
+<text x="616" y="195" fill="#dbeafe" font-size="18" font-weight="700">HTTP runner</text><text x="616" y="225" fill="#cbd5e1" font-size="14">GET / HEAD / OPTIONS</text><text x="616" y="249" fill="#cbd5e1" font-size="14">TLS + no redirects</text>
+<rect x="856" y="160" width="208" height="116" rx="16" fill="#12352f" stroke="#34d399" stroke-width="2"/>
+<text x="876" y="195" fill="#d1fae5" font-size="18" font-weight="700">Results</text><text x="876" y="225" fill="#d1fae5" font-size="14">Expected vs actual</text><text x="876" y="249" fill="#d1fae5" font-size="14">JSON report + exit code</text>
+<g stroke="#94a3b8" stroke-width="3" fill="none"><path d="M276 218 H328"/><path d="M536 218 H588"/><path d="M796 218 H848"/><path d="M318 209 L328 218 L318 227"/><path d="M578 209 L588 218 L578 227"/><path d="M838 209 L848 218 L838 227"/></g>
+<rect x="336" y="340" width="460" height="84" rx="14" fill="#111d30" stroke="#64748b" stroke-dasharray="6 5"/>
+<text x="356" y="373" fill="#e2e8f0" font-size="16" font-weight="700">Authorized API / local mock service</text><text x="356" y="399" fill="#a8b5ca" font-size="14">Only the explicitly configured base URL is contacted</text>
+<path d="M696 276 V332" stroke="#94a3b8" stroke-width="2.5" fill="none"/><path d="M687 322 L696 332 L705 322" stroke="#94a3b8" stroke-width="2.5" fill="none"/>
+<text x="56" y="464" fill="#94a3b8" font-size="13">Status-code regression checks only • No crawling • No fuzzing • No destructive methods</text>
+</g></svg>
