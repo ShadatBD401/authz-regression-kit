@@ -107,9 +107,11 @@ authz-kit generate-openapi openapi.yaml --output authz-cases.generated.yaml
 
 Review generated YAML before execution. See [examples/openapi.yaml](examples/openapi.yaml).
 
-## Report preview
+## Report dashboard
 
-![Illustrative report preview](docs/images/report-preview.svg)
+![Illustrative HTML report dashboard](docs/images/report-dashboard-preview.svg)
+
+The generated HTML report includes summary metrics, case search and selection, per-case expectation details, and an execution-stage summary. See the [workflow and dashboard guide](docs/WORKFLOW_AND_REPORTS.md).
 
 The preview is illustrative, with fictional data—not a captured run. JSON is written by default; add `--html-report` for a standalone report. Reports do not include response bodies or bearer tokens.
 
@@ -141,6 +143,7 @@ The development branch's recorded CI run completed 47 tests on each of Python 3.
 
 - [Repository profile, GitHub About setup, release/package guidance, and contributor onboarding](PROJECT_PROFILE.md)
 
+- [Workflow and report dashboard guide](docs/WORKFLOW_AND_REPORTS.md)
 - [Functional guide](docs/FUNCTIONAL_GUIDE.md)
 - [Architecture and design](docs/ARCHITECTURE.md)
 - [Contributing](CONTRIBUTING.md)
