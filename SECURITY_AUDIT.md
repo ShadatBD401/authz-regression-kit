@@ -31,7 +31,7 @@ Not reviewed or not verifiable through the connected integration:
 
 ## Findings
 
-### No confirmed critical/high-severity issue identified in reviewed source
+### R-04 — Vulnerable pytest version in the development dependency range\n\n**Severity:** Medium (CVSS 3.1: 6.8; local attack vector)  \n**Affected component:** pytest development/test dependency; not a runtime dependency of the installed AuthZ Regression Kit.  \n**Evidence:** The first CI dependency audit installed pytest 8.4.2 due to the project's `pytest>=8,<9` development constraint. `pip-audit` reported `PYSEC-2026-1845` / `GHSA-6w46-j5rx-g56g` (alias `CVE-2025-71176`). The advisory states that pytest versions through 9.0.2 on Unix use predictable `/tmp/pytest-of-{user}` directory naming, potentially allowing local denial of service or privilege escalation. The fix is pytest 9.0.3. [OSV advisory](https://osv.dev/vulnerability/PYSEC-2026-1845).  \n**Impact:** Developers or CI runners using the vulnerable pytest version may be exposed to a local filesystem attack when running tests on affected Unix systems. This is not an unauthenticated remote vulnerability in the toolkit.  \n**Remediation:** Require pytest 9.0.3 or later and rerun dependency audit and tests.  \n**Status:** Fixed in this branch by raising the development dependency floor to 9.0.3. A clean post-fix audit run is pending.\n\n### No confirmed critical/high-severity issue identified in reviewed source
 
 No reproducible critical or high-severity exploit was established in the reviewed source files. Do not interpret this as a clean security certification.
 
