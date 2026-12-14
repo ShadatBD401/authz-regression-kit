@@ -6,6 +6,7 @@ All notable project changes are documented here.
 
 ### v0.3.0 development candidate
 - Added optional standalone HTML reports with HTML escaping and response-header assertions.
+- Added YAML role-matrix expansion for explicit cross-account tests using synthetic identities.
 - Added dependency audit automation and Dependabot update configuration.
 - Added a repository-scoped security review document with explicit scope and limitations.
 
