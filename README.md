@@ -18,6 +18,10 @@ AuthZ Regression Kit is a small Python command-line tool for expressing authoriz
 
 ![AuthZ Regression Kit architecture](docs/assets/architecture.svg)
 
+### Example terminal view
+
+![Illustrative CLI output](docs/assets/terminal-preview.svg)
+
 1. Define an expected authorization outcome in examples/cases.yaml.
 2. Start a local mock API or point the runner at an explicitly authorized test API.
 3. Provide test credentials through environment variables.
