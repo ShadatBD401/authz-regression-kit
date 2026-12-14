@@ -98,9 +98,11 @@ Bug reports, documentation improvements and focused pull requests are welcome. R
 
 - [Functionality guide](docs/FUNCTIONALITY.md)
 - [Contribution guide](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
+- [Security policy](SECURITY.md)
+- [v0.1.0 release notes draft](RELEASE_NOTES_v0.1.0.md)
 - [Example cases](examples/cases.yaml)
 - [Open issues](https://github.com/ShadatBD401/authz-regression-kit/issues)
-- [Discussions](https://github.com/ShadatBD401/authz-regression-kit/discussions) (enable Discussions in repository settings before using)
 - [Releases](https://github.com/ShadatBD401/authz-regression-kit/releases)
 - [Packages](https://github.com/ShadatBD401/authz-regression-kit/packages)
 
