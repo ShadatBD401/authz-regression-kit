@@ -71,7 +71,7 @@ def write_html_report(results: list[CaseResult], output: str | Path) -> None:
             f'<p>{escape(result.method)} {escape(result.path)} · expected HTTP {result.expected_status}</p></details>'
             f'<details class="info-block"><summary>Preconditions <span>Not configured</span></summary>'
             f'<p>The current YAML case schema does not define setup or precondition steps. Prepare the synthetic identity and target environment before running the case.</p></details>'
-            f'<h3>Test details · execution steps</h3><div class="table-scroll"><table class="step-table">'
+            f'<h3>Test details · Execution steps</h3><div class="table-scroll"><table class="step-table">'
             f'<thead><tr><th>#</th><th>Action</th><th>Data</th><th>Expected result</th><th>Actual result</th><th>Status</th></tr></thead><tbody>'
             f'<tr><td>1</td><td>Send read-only request</td><td><code>{escape(result.method)} {escape(result.path)}</code></td>'
             f'<td>Receive HTTP response</td><td>{escape(actual)}</td><td><span class="status-pill {"pass" if request_ok else "fail"}">{"PASS" if request_ok else "FAIL"}</span></td></tr>'
