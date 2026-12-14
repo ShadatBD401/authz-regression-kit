@@ -2,6 +2,7 @@
 import argparse
 import sys
 
+from .openapi import generate_cases, write_cases
 from .runner import run_cases, write_json_report
 
 
@@ -11,15 +12,28 @@ def main() -> None:
         description="Run predefined authorization regression checks against an authorized API.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
+
     run = sub.add_parser("run", help="run YAML test cases")
     run.add_argument("config")
     run.add_argument("--base-url", required=True)
     run.add_argument("--allow-host", action="append", required=True,
                      help="exact allowed hostname; may be repeated")
     run.add_argument("--json-report", default="authz-report.json")
-    args = parser.parse_args()
 
+    importer = sub.add_parser(
+        "generate-openapi", help="generate YAML cases from annotated OpenAPI 3.x operations"
+    )
+    importer.add_argument("spec", help="OpenAPI 3.0/3.1 YAML or JSON document")
+    importer.add_argument("--output", default="authz-cases.generated.yaml")
+
+    args = parser.parse_args()
     try:
+        if args.command == "generate-openapi":
+            cases = generate_cases(args.spec)
+            write_cases(cases, args.output)
+            print(f"Generated {len(cases)} case(s): {args.output}")
+            return
+
         results = run_cases(args.config, args.base_url, set(args.allow_host))
         for item in results:
             state = "PASS" if item.passed else "FAIL"
