@@ -35,10 +35,10 @@ The expected result is application-specific and must be chosen by the maintainer
 The --html-report output is a real, standalone HTML document generated from the run's CaseResult objects. It includes:
 
 - Total, passed, and failed case counts.
-- Pass/fail/skip legend; the current runner does not have a skip state, so skipped is always zero. Missing credentials are failures.
+- Pass/fail/skip totals for execution steps. Each case contributes request-dispatch and status-comparison steps; a response-header step is included only when header assertions are configured. A step is skipped when its prerequisite response is unavailable or the header assertion is not configured. Test cases themselves are currently pass or fail; missing credentials are failures.
 - A test list with pass/fail labels.
 - Search filtering and case selection in the browser.
-- Selected-case details: method, path, expected status, actual status, header mismatch names, and a three-stage execution summary.
+- Selected-case details: method, path, expected status, actual status, header mismatch names, and per-case request, status-comparison, and optional header-evaluation states.
 - A generated-at timestamp.
 
 The dashboard intentionally does not claim per-step timing: the runner currently records no per-case duration. It does not show response bodies, authorization tokens, or actual values of mismatched response headers.
@@ -57,6 +57,6 @@ Open results/authz-report.html in a browser. No web server, JavaScript package, 
 
 ## Deliberate scope differences from the visual references
 
-The reference editor includes API update operations such as PUT. AuthZ Regression Kit intentionally rejects mutating methods and is not an API gateway, workflow orchestration service, cache manager, or production API tester. It does not currently ship a graphical node editor, live API tester panel, activate/deploy action, skip semantics, or per-step timing. These are not silently represented as implemented functionality.
+The reference editor includes API update operations such as PUT. AuthZ Regression Kit intentionally rejects mutating methods and is not an API gateway, workflow orchestration service, cache manager, or production API tester. It does not currently ship a graphical node editor, live API tester panel, activate/deploy action, skipped test cases, or per-step timing. The HTML report does show skipped execution steps when a stage is not applicable. These are not silently represented as implemented functionality.
 
 For the full YAML schema, OpenAPI import, CI usage, exit codes, and troubleshooting, see [Functional Guide](FUNCTIONAL_GUIDE.md) and [Architecture and Design](ARCHITECTURE.md).
