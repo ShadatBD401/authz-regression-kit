@@ -64,7 +64,7 @@ def test_rejects_mutating_method(tmp_path):
         load_cases(cfg)
 
 
-@pytest.mark.parametrize("case_path", ["relative", "//evil.example/path", "/a\\\\b", "/a?x=1", "/a#frag", "/a\nHeader: x"])
+@pytest.mark.parametrize("case_path", ["relative", "//evil.example/path", "/a\\\\b", "/a?x=1", "/a#frag", "/a\\u000aHeader: x"])
 def test_rejects_unsafe_paths(tmp_path, case_path):
     cfg = write_config(tmp_path, f"""cases:
   - id: unsafe-path
