@@ -5,8 +5,10 @@
 **Repeatable, configuration-driven authorization checks for APIs you own.**
 
 [![CI](https://github.com/ShadatBD401/authz-regression-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/ShadatBD401/authz-regression-kit/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f.svg)](LICENSE)
+[![Lint: Ruff](https://img.shields.io/badge/Lint-Ruff-D7FF64.svg?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
+[![Dependency audit: pip-audit](https://img.shields.io/badge/Dependency%20audit-pip--audit-blue.svg)](https://pypi.org/project/pip-audit/)
 
 </div>
 
@@ -109,13 +111,43 @@ Review generated YAML before execution. See [examples/openapi.yaml](examples/ope
 
 ## Report dashboard
 
-![Illustrative HTML report dashboard](docs/images/report-dashboard-preview.svg)
+![Interactive HTML report dashboard preview](docs/images/report-dashboard-preview.svg)
 
-The generated HTML report includes summary metrics, case search and selection, per-case expectation details, and an execution-stage summary. See the [workflow and dashboard guide](docs/WORKFLOW_AND_REPORTS.md).
+The generated HTML report includes test and execution-step summaries, a searchable test list, status navigation, previous/next case controls, expandable coverage and precondition notes, detailed action/data/expected/actual result rows, and browser print-to-PDF support. It is a standalone HTML file; no server or external JavaScript package is required.
 
-The preview is illustrative, with fictional data—not a captured run. JSON is written by default; add `--html-report` for a standalone report. Reports do not include response bodies or bearer tokens.
+The SVG above is a design preview with fictional values. The generated report uses the actual CLI results. The current YAML schema does not collect assignees, release versions, milestones, test-environment labels, or setup/precondition steps, so the report does not invent those fields. It also does not draw a historical trend chart because the runner does not retain timestamped history between runs. See the [workflow and dashboard guide](docs/WORKFLOW_AND_REPORTS.md).
 
 Exit codes: `0` all checks matched; `1` a check failed or lacked a required credential; `2` invalid invocation/configuration.
+
+## Visual tour
+
+The repository includes five complementary visuals: architecture, the workflow workspace, the interactive report layout, a case-outcome report, and terminal output. These are repository-hosted SVG illustrations; any sample values shown are fictional.
+
+### 1. Architecture
+
+![Architecture and data flow](docs/images/architecture.svg)
+
+### 2. Authorization workflow workspace
+
+![Workflow workspace reference](docs/images/workflow-editor.svg)
+
+This view documents the safe CLI pipeline and its guardrails. It is not a shipped drag-and-drop policy editor or live API tester.
+
+### 3. Test execution dashboard
+
+![Test execution dashboard](docs/images/report-dashboard-preview.svg)
+
+This is a visual guide to the generated HTML report. The actual report provides working search, case selection, navigation, detail sections, and print-to-PDF.
+
+### 4. Case outcome report
+
+![Case outcome report](docs/images/report-preview.svg)
+
+### 5. Terminal execution output
+
+![Terminal execution output](docs/images/terminal-report.svg)
+
+For the full explanation of implemented behavior and the differences from the reference UI, see [Workflow and Report Dashboard](docs/WORKFLOW_AND_REPORTS.md).
 
 ## Security boundaries
 
@@ -137,7 +169,7 @@ pytest -q
 ruff check .
 ```
 
-The development branch's recorded CI run completed 47 tests on each of Python 3.10, 3.11, 3.12, and 3.13; pip-audit and Ruff also passed in the Python 3.12 job. See [CI run 49334973395](https://github.com/ShadatBD401/authz-regression-kit/actions/runs/49334973395).
+CI runs on pushes and pull requests. The workflow tests Python 3.10–3.13 and runs Ruff plus pip-audit in the Python 3.12 job. The live CI badge above links to the latest workflow status.
 
 ## Documentation
 
