@@ -16,7 +16,6 @@ def write_html_report(results: list[CaseResult], output: str | Path) -> None:
     skipped = 0  # The runner currently treats missing credentials as failures.
     pass_pct = round((passed / total) * 100) if total else 0
     fail_pct = round((failed / total) * 100) if total else 0
-    skip_pct = 100 - pass_pct - fail_pct if total else 0
     request_pass = sum(result.actual_status is not None for result in results)
     request_fail = total - request_pass
     status_pass = sum(result.actual_status == result.expected_status for result in results if result.actual_status is not None)
