@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "authz-regression-kit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Safe, configuration-driven authorization regression checks for APIs you own."
 readme = "README.md"
 requires-python = ">=3.10"
