@@ -1,6 +1,6 @@
 # Repository Profile and Community Guide
 
-> This document describes the **v0.3.0 development branch** of AuthZ Regression Kit. It is not a claim that v0.3.0 has been released or published. Check the default branch and the Releases page before using any feature described here.
+> The v0.3.0 implementation is merged into the default `main` branch. This is a source-code version, not a claim that a GitHub Release or Python package has been published.
 
 ## 1. Project identity
 
@@ -37,7 +37,7 @@ Add these GitHub topics (GitHub allows up to 20):
 
 AuthZ Regression Kit makes authorization expectations repeatable. A maintainer defines which synthetic identity should receive which HTTP outcome for a specific API operation. The tool runs those declared checks against an explicitly allow-listed API and reports mismatches.
 
-### Development-branch capabilities
+### Capabilities available on main
 
 - YAML-defined authorization test cases.
 - Credentials loaded from environment variables rather than stored in test files.
@@ -53,7 +53,7 @@ AuthZ Regression Kit makes authorization expectations repeatable. A maintainer d
 
 ## 3. Visual overview
 
-The workflow and report references are translated into repository-hosted illustrations. The report dashboard is generated from real CLI results; the workflow view documents the CLI pipeline rather than claiming a shipped graphical editor. See [Workflow and Report Dashboard](docs/WORKFLOW_AND_REPORTS.md).
+The visual references are represented by five repository-hosted SVG illustrations. The HTML report is generated from actual CLI results; the workflow view documents the CLI pipeline rather than claiming a shipped graphical editor. See [Workflow and Report Dashboard](docs/WORKFLOW_AND_REPORTS.md).
 
 ### Architecture
 
@@ -70,6 +70,12 @@ The workflow graphic documents the CLI execution stages and safety gates. It is 
 ![Interactive HTML report dashboard preview](docs/images/report-dashboard-preview.svg)
 
 The dashboard illustration shows the layout of the generated standalone HTML report. Actual report values come from CLI test results; the preview itself uses fictional example values. See [Workflow and Report Dashboard](docs/WORKFLOW_AND_REPORTS.md) for the report behavior and limitations.
+
+### Additional report visuals
+
+![Case outcome report](docs/images/report-preview.svg)
+
+![Terminal output preview](docs/images/terminal-report.svg)
 
 ### Main execution sequence
 
@@ -159,11 +165,12 @@ For full command details, YAML fields, examples, security behavior, and troubles
 ### Verified repository status at the time this profile was prepared
 
 - The default branch is `main`.
-- The default branch's `pyproject.toml` reports version `0.1.0`.
-- The GitHub Releases API returned an empty release list during the repository check.
-- The `feature/v0.3.0-html-reporting-security` branch contains the newer v0.3.0 development work, but it is not the default branch.
+- The default branch is `main` and its package metadata reports version `0.3.0`.
+- The implementation and report UI are merged into `main`.
+- The GitHub Releases API returned no published releases during the repository check.
+- No Python package publication has been verified.
 
-A version in `pyproject.toml` or a pushed branch is **not the same thing as a published GitHub Release**. Before publishing v0.3.0, review and merge the development branch, run the full CI workflow on the intended release commit, verify the changelog and package metadata, create a version tag, and publish release notes that match the actual code.
+A version in `pyproject.toml` is **not the same thing as a published GitHub Release**. Before publishing v0.3.0, run the full CI workflow on the intended release commit, verify the changelog and package metadata, build and inspect distributions, create a version tag, and publish release notes that match the actual code.
 
 ### Suggested release-note structure
 
@@ -243,7 +250,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting changes.
 - [ ] Set the About description using the suggested text above.
 - [ ] Add the recommended repository topics.
 - [ ] Add a project documentation website after GitHub Pages or another documentation host is configured.
-- [ ] Review and merge the v0.3.0 development branch before describing those capabilities as part of `main`.
+- [x] Merge the v0.3.0 implementation into `main` and verify the main-branch CI run.
 - [ ] Publish a GitHub Release only from a reviewed, tested tag.
 - [ ] Publish the Python package only after validating the built artifacts.
 - [ ] Add verified release and package links to the README.
