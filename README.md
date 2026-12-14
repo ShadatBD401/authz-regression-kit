@@ -59,7 +59,7 @@ The sample server binds only to loopback and uses a deliberately fake token.
 
 ## Generate cases from OpenAPI
 
-The importer reads OpenAPI 3.0.x and 3.1.x YAML or JSON files. It does not make network requests, resolve remote references, infer authorization policy, or guess expected status codes. Only operations explicitly annotated with `x-authz-regression` are converted.
+The importer reads OpenAPI 3.0.x and 3.1.x YAML or JSON files. A complete synthetic example is available in [examples/openapi.yaml](examples/openapi.yaml). It does not make network requests, resolve remote references, infer authorization policy, or guess expected status codes. Only operations explicitly annotated with `x-authz-regression` are converted.
 
 Example annotation:
 
