@@ -1,0 +1,14 @@
+# Changelog
+
+All notable project changes are documented here.
+
+## Unreleased
+
+### Added
+- Expanded validation tests for configuration, host allow-listing, and local HTTP execution.
+- GitHub Actions CI across supported Python versions.
+- Security reporting and safe-use policy.
+
+### Changed
+- Hardened YAML case validation, environment-variable name validation, URL path checks, and hostname normalization.
+- YAML parsing and file-read failures are now reported as configuration errors rather than uncaught parser exceptions.
