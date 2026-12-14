@@ -64,7 +64,7 @@ def write_html_report(results: list[CaseResult], output: str | Path) -> None:
             f'<div><span>Header mismatches</span><strong>{escape(header_failures)}</strong></div>'
             f'<div><span>Evaluation</span><strong>{escape(status)}</strong></div>'
             f'</div><h3>Execution steps</h3><ol class="steps">'
-            f'<li class="{"done" if result.actual_status is not None else "failed" if result.headers_checked and request_ok else "skipped"}">'
+            f'<li class="{"done" if request_ok else "failed" if result.headers_checked and request_ok else "skipped"}">'
             f'<span>1</span><div><strong>Send read-only request</strong>'
             f'<small>{escape(result.method)} {escape(result.path)}</small></div></li>'
             f'<li class="{"done" if status_ok else "failed" if request_ok else "skipped"}">'
