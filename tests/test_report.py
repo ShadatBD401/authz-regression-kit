@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import pytest
 
 from authz_kit.report import write_html_report
