@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -14,6 +14,7 @@ import yaml
 ALLOWED_METHODS = {"GET", "HEAD", "OPTIONS"}
 _CASE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_HEADER_NAME = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 
 
 @dataclass
@@ -25,6 +26,7 @@ class CaseResult:
     actual_status: int | None
     passed: bool
     message: str
+    header_failures: list[str] = field(default_factory=list)
 
 
 def load_cases(path: str | Path) -> list[dict]:
@@ -79,6 +81,20 @@ def load_cases(path: str | Path) -> list[dict]:
         if isinstance(status, bool) or not isinstance(status, int) or not 100 <= status <= 599:
             raise ValueError(f"{case_id}: expected_status must be an HTTP status integer (100-599).")
 
+        expected_headers = case.get("expected_headers", {})
+        if not isinstance(expected_headers, dict):
+            raise ValueError(f"{case_id}: expected_headers must be a mapping.")
+        for name, value in expected_headers.items():
+            if (
+                not isinstance(name, str)
+                or not _HEADER_NAME.fullmatch(name)
+                or not isinstance(value, str)
+                or any(ord(char) < 32 and char != "\t" for char in value)
+                or "\r" in value
+                or "\n" in value
+            ):
+                raise ValueError(f"{case_id}: expected_headers must contain valid header names and safe string values.")
+
     return cases
 
 
@@ -104,7 +120,6 @@ def _validate_target(base_url: str, allowed_hosts: set[str]) -> str:
     try:
         parsed = urlparse(base_url)
         hostname = parsed.hostname
-        # Accessing .port validates malformed and out-of-range ports.
         _ = parsed.port
     except ValueError as exc:
         raise ValueError("Base URL contains an invalid host or port.") from exc
@@ -151,11 +166,17 @@ def run_cases(config_path: str | Path, base_url: str, allowed_hosts: set[str]) -
                     headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
                 )
                 actual = response.status_code
-                passed = actual == case["expected_status"]
+                expected_headers = case.get("expected_headers", {})
+                header_failures = [
+                    name for name, expected in expected_headers.items()
+                    if response.headers.get(name) != expected
+                ]
+                status_matches = actual == case["expected_status"]
+                passed = status_matches and not header_failures
+                message = "Matched expectations" if passed else "Response did not match expectations"
                 results.append(CaseResult(
                     case["id"], case["method"].upper(), case["path"],
-                    case["expected_status"], actual, passed,
-                    "Matched expectation" if passed else "Status did not match expectation",
+                    case["expected_status"], actual, passed, message, header_failures,
                 ))
             except httpx.HTTPError as exc:
                 results.append(CaseResult(
