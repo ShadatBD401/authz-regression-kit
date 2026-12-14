@@ -36,8 +36,8 @@ def write_html_report(results: list[CaseResult], output: str | Path) -> None:
     cards: list[str] = []
     details: list[str] = []
     for index, result in enumerate(results):
-        status = "PASS" if result.passed else "FAIL"
-        css_status = "pass" if result.passed else "fail"
+        status = "PASS" if header_ok else "FAIL"
+        css_status = "pass" if header_ok else "fail"
         actual = "No response" if result.actual_status is None else str(result.actual_status)
         header_failures = ", ".join(result.header_failures) or "None"
         request_ok = result.actual_status is not None
@@ -64,13 +64,13 @@ def write_html_report(results: list[CaseResult], output: str | Path) -> None:
             f'<div><span>Header mismatches</span><strong>{escape(header_failures)}</strong></div>'
             f'<div><span>Evaluation</span><strong>{escape(status)}</strong></div>'
             f'</div><h3>Execution steps</h3><ol class="steps">'
-            f'<li class="{"done" if result.actual_status is not None else "failed"}">'
+            f'<li class="{"done" if result.actual_status is not None else "failed" if result.headers_checked and request_ok else "skipped"}">'
             f'<span>1</span><div><strong>Send read-only request</strong>'
             f'<small>{escape(result.method)} {escape(result.path)}</small></div></li>'
             f'<li class="{"done" if status_ok else "failed" if request_ok else "skipped"}">'
             f'<span>2</span><div><strong>Compare authorization expectation</strong>'
             f'<small>Expected {result.expected_status} · Actual {escape(actual)}</small></div></li>'
-            f'<li class="{"done" if result.passed else "failed"}">'
+            f'<li class="{"done" if header_ok else "failed"}">'
             f'<span>3</span><div><strong>Evaluate configured headers</strong>'
             f'<small>{escape(header_failures)}</small></div></li>'
             f'</ol></article>'
