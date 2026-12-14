@@ -3,6 +3,7 @@ import argparse
 import sys
 
 from .openapi import generate_cases, write_cases
+from .report import write_html_report
 from .runner import run_cases, write_json_report
 
 
@@ -19,6 +20,7 @@ def main() -> None:
     run.add_argument("--allow-host", action="append", required=True,
                      help="exact allowed hostname; may be repeated")
     run.add_argument("--json-report", default="authz-report.json")
+    run.add_argument("--html-report", help="optional standalone HTML report path")
 
     importer = sub.add_parser(
         "generate-openapi", help="generate YAML cases from annotated OpenAPI 3.x operations"
@@ -38,10 +40,17 @@ def main() -> None:
         for item in results:
             state = "PASS" if item.passed else "FAIL"
             actual = "no response" if item.actual_status is None else str(item.actual_status)
+            suffix = (
+                f"; header mismatches: {', '.join(item.header_failures)}"
+                if item.header_failures else ""
+            )
             print(f"[{state}] {item.case_id}: expected={item.expected_status}, "
-                  f"actual={actual} — {item.message}")
+                  f"actual={actual} — {item.message}{suffix}")
         write_json_report(results, args.json_report)
         print(f"JSON report: {args.json_report}")
+        if args.html_report:
+            write_html_report(results, args.html_report)
+            print(f"HTML report: {args.html_report}")
         sys.exit(0 if all(item.passed for item in results) else 1)
     except (ValueError, OSError) as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
