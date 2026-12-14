@@ -19,7 +19,7 @@ Reviewed:
 - CLI argument handling and report generation;
 - local demonstration server and sample configurations;
 - GitHub Actions CI workflow and repository dependency configuration;
-- automated tests for validation, local HTTP execution, OpenAPI import, report escaping, and response-header checks.
+- automated tests for validation, local HTTP execution, OpenAPI import, role-matrix expansion, report escaping, and response-header checks.
 
 Not reviewed or not verifiable through the connected integration:
 - GitHub.com production services, GitHub Actions platform internals, or GitHub account infrastructure;
