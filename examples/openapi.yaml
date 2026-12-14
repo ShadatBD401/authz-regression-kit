@@ -1,0 +1,31 @@
+openapi: 3.1.0
+info:
+  title: Synthetic Authorization Demo API
+  version: "1.0.0"
+paths:
+  /api/users/{userId}:
+    get:
+      summary: Read a user's profile
+      x-authz-regression:
+        checks:
+          - id: user-a-cannot-read-user-b-profile
+            role: TEST_USER_A_TOKEN
+            expected_status: 403
+            path_params:
+              userId: synthetic-user-b
+            description: User A must not read User B's private profile.
+          - id: admin-can-read-user-b-profile
+            role: TEST_ADMIN_TOKEN
+            expected_status: 200
+            path_params:
+              userId: synthetic-user-b
+            description: An administrator may read the synthetic User B profile.
+  /api/admin/health:
+    get:
+      summary: Read administrator health status
+      x-authz-regression:
+        checks:
+          - id: regular-user-cannot-read-admin-health
+            role: TEST_USER_A_TOKEN
+            expected_status: 403
+            description: A regular user must be denied access to an administrator-only operation.

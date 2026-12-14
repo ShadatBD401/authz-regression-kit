@@ -1,60 +1,55 @@
-# Contributing to AuthZ Regression Kit
+# Contributing
 
-Thank you for helping improve AuthZ Regression Kit. Contributions of code, tests, documentation, examples and careful bug reports are welcome.
+Thank you for considering a contribution to AuthZ Regression Kit. Focused bug fixes, tests, documentation, examples, and carefully scoped features are welcome.
 
-## Good first contributions
+## Before you start
 
-- Add tests for malformed YAML and URL-validation edge cases.
-- Improve CLI error messages without exposing secrets.
-- Improve Windows, macOS and Linux setup instructions.
-- Add safe documentation examples using synthetic accounts and local services.
-- Improve JSON report structure while preserving backward compatibility.
-
-## Before opening an issue
-
-1. Search existing issues to avoid duplicates.
-2. Describe the expected behavior and the behavior observed.
-3. Include a minimal reproducible example.
-4. Remove access tokens, cookies, personal data, customer information and private hostnames.
+1. Search existing issues and pull requests to avoid duplicate work.
+2. For substantial changes, open an issue first and describe the use case.
+3. Never include real credentials, customer data, private URLs, or sensitive API responses.
+4. Keep automated tests local and synthetic. Do not probe third-party services.
+5. Do not weaken the host allow-list, TLS verification, redirect restriction, or read-only method policy without a documented security design review.
 
 ## Development setup
 
-Use Python 3.10 or newer. Create a virtual environment and install the project in editable mode with development dependencies:
+Python 3.10+:
 
-    python -m venv .venv
-    python -m pip install -e ".[dev]"
+```bash
+git clone https://github.com/ShadatBD401/authz-regression-kit.git
+cd authz-regression-kit
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\\Scripts\\Activate.ps1
+python -m pip install -e ".[dev]"
+```
 
-Activate the virtual environment using the command appropriate for your shell. On Windows PowerShell, use `.venv\\Scripts\\Activate.ps1`; on macOS/Linux, use `source .venv/bin/activate`.
+## Checks before opening a PR
 
-## Tests and style
+```bash
+pytest -q
+ruff check .
+```
 
-Before submitting a pull request, run:
-
-    pytest -q
-    ruff check .
-
-Add or update tests for behavior changes. Tests must use local fixtures, synthetic data or mocks; they must not send requests to third-party systems.
+For configuration parsing changes, add valid and invalid test cases. For reporting changes, verify escaping and ensure secrets/response bodies are not disclosed. For network behavior, use a local mock server.
 
 ## Pull request checklist
 
-- [ ] The change has a focused scope and a clear explanation.
-- [ ] Tests cover the new or changed behavior.
+- [ ] Clear problem statement and bounded scope.
+- [ ] Tests cover new behavior and relevant negative cases.
+- [ ] Documentation and examples are updated.
+- [ ] No credentials, personal data, or private target details are included.
 - [ ] `pytest -q` passes.
 - [ ] `ruff check .` passes.
-- [ ] Documentation and examples are updated where necessary.
-- [ ] No secrets, real user data or private endpoint details are included.
-- [ ] No destructive HTTP methods or unsafe target-discovery behavior are introduced without prior maintainer discussion.
+- [ ] Security implications and compatibility changes are explained.
 
-## Security-sensitive changes
+## Good first contributions
 
-Discuss significant changes to target validation, URL construction, credential handling, TLS, redirects, request methods or report output in an issue before implementing them. Preserve the project's conservative safety defaults.
+- Add synthetic examples for common object-level authorization policies.
+- Improve OpenAPI annotation documentation.
+- Add tests for malformed or ambiguous configuration.
+- Improve HTML report accessibility.
+- Improve Windows and CI usage documentation.
+- Review documentation for clarity and correctness.
 
-## Pull request process
+## Community expectations
 
-1. Fork the repository and create a descriptive branch.
-2. Make a focused change and add tests.
-3. Run the checks listed above.
-4. Open a pull request against `main`, explain the motivation and summarize test results.
-5. Respond constructively to review feedback.
-
-By participating, you agree to follow the project Code of Conduct.
+Be respectful, constructive, and collaborative. Harassment, discrimination, threats, and publishing private information are not acceptable. Maintainers may close contributions that violate this standard.

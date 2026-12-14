@@ -1,0 +1,12 @@
+cases:
+  - id: cross-account-profile
+    method: GET
+    path: /api/users/synthetic-user-b
+    description: User A must not read User B's private profile; an administrator may.
+    role_matrix:
+      - suffix: user-a
+        role: TEST_USER_A_TOKEN
+        expected_status: 403
+      - suffix: administrator
+        role: TEST_ADMIN_TOKEN
+        expected_status: 200

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "authz-regression-kit"
-version = "0.1.0"
+version = "0.3.0"
 description = "Safe, configuration-driven authorization regression checks for APIs you own."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,7 +13,7 @@ authors = [{name = "ShadatBD401"}]
 dependencies = ["httpx>=0.27,<1", "PyYAML>=6,<7"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<9", "ruff>=0.6"]
+dev = ["pytest>=9.0.3,<10", "ruff>=0.6"]
 
 [project.scripts]
 authz-kit = "authz_kit.cli:main"
@@ -26,3 +26,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.ruff.lint]
+# Configuration errors are intentionally normalized to ValueError for the CLI.
+ignore = ["TRY004"]

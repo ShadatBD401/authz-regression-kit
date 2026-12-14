@@ -1,15 +1,21 @@
 # Security Policy
 
-## Reporting a vulnerability
-
-Please do not disclose exploitable details in a public issue. Contact the repository maintainer privately through the GitHub profile at https://github.com/ShadatBD401 and coordinate a responsible disclosure.
-
-Include the affected version or commit, impact, reproduction steps using a local or synthetic environment, and any relevant sanitized logs. Do not include live credentials, cookies, customer data or third-party secrets.
-
 ## Supported versions
 
-Security fixes are currently applied to the latest development version on the `main` branch. Version-specific support will be documented when formal releases are published.
+Security fixes are developed against the latest code on the default branch. A supported release policy will be published when the project has a stable release cadence.
 
-## Scope
+## Reporting a vulnerability
 
-Reports should concern this project's code and its documented behavior. Do not test third-party systems or infrastructure as part of a report.
+Please do not publish exploit details, credentials, customer data, or private target information in a public issue.
+
+Use GitHub's private vulnerability reporting feature for this repository when available. Otherwise, contact the maintainer privately through the contact method listed on the GitHub profile. Include:
+- affected version or commit;
+- a concise description and impact;
+- minimal reproduction steps using a synthetic or authorized environment;
+- suggested mitigation, if known.
+
+Please allow reasonable time for investigation and remediation before public disclosure.
+
+## Safe use
+
+This tool is intended for systems you own or are explicitly authorized to test. Keep automated test cases scoped to exact allow-listed hosts, use synthetic accounts where possible, and never commit live credentials.
