@@ -25,8 +25,8 @@ def test_html_report_escapes_untrusted_values(tmp_path):
 def test_html_report_contains_dashboard_summary_and_filters(tmp_path):
     output = tmp_path / "report.html"
     write_html_report([
-        CaseResult("case-one", "GET", "/one", 200, 200, True, "Matched expectations"),
-        CaseResult("case-two", "HEAD", "/two", 403, 200, False, "Mismatch"),
+        CaseResult("case-one", "GET", "/one", 200, 200, True, "Matched expectations", headers_checked=True),
+        CaseResult("case-two", "HEAD", "/two", 403, 200, False, "Mismatch", ["X-Frame-Options"], True),
     ], output)
     html = output.read_text(encoding="utf-8")
     assert "<span>Total tests</span><strong>2</strong>" in html
