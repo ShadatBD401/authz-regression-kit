@@ -94,8 +94,13 @@ def _normalize_hostname(hostname: str) -> str:
 
 
 def _validate_target(base_url: str, allowed_hosts: set[str]) -> str:
-    if (\n        not isinstance(base_url, str)\n        or not base_url\n        or base_url != base_url.strip()\n        or any(ord(char) < 33 or ord(char) == 127 or char == "\\\\" for char in base_url)\n    ):
-        raise ValueError("Base URL must be a non-empty URL without surrounding whitespace.")
+    if (
+        not isinstance(base_url, str)
+        or not base_url
+        or base_url != base_url.strip()
+        or any(ord(char) < 33 or ord(char) == 127 or char == "\\" for char in base_url)
+    ):
+        raise ValueError("Base URL must be a non-empty URL without whitespace or control characters.")
     try:
         parsed = urlparse(base_url)
         hostname = parsed.hostname
