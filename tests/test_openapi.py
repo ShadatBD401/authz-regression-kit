@@ -134,3 +134,12 @@ paths:
 """)
     with pytest.raises(ValueError, match="path_params must be a mapping"):
         generate_cases(spec)
+
+
+def test_repository_openapi_example_generates_three_cases():
+    from pathlib import Path
+
+    spec = Path(__file__).parents[1] / "examples" / "openapi.yaml"
+    cases = generate_cases(spec)
+    assert len(cases) == 3
+    assert cases[0]["path"] == "/api/users/synthetic-user-b"
