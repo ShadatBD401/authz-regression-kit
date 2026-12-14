@@ -161,3 +161,9 @@ def test_run_cases_against_local_server_and_missing_token(tmp_path, monkeypatch)
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+
+def test_rejects_control_characters_in_base_url():
+    with pytest.raises(ValueError, match="whitespace or control"):
+        _validate_target("https://example.com\\n@evil.test", {"example.com"})
