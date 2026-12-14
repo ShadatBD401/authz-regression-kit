@@ -209,3 +209,56 @@ def test_response_header_assertion_is_enforced(tmp_path, monkeypatch):
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+def test_expands_role_matrix_into_independent_cases(tmp_path):
+    config = write_config(tmp_path, """cases:
+  - id: cross-account-profile
+    method: GET
+    path: /api/users/synthetic-user-b
+    description: Cross-account access policy
+    role_matrix:
+      - suffix: user-a
+        role: TEST_USER_A_TOKEN
+        expected_status: 403
+      - suffix: administrator
+        role: TEST_ADMIN_TOKEN
+        expected_status: 200
+""")
+    cases = load_cases(config)
+    assert [case["id"] for case in cases] == [
+        "cross-account-profile-user-a",
+        "cross-account-profile-administrator",
+    ]
+    assert [case["role"] for case in cases] == [
+        "TEST_USER_A_TOKEN",
+        "TEST_ADMIN_TOKEN",
+    ]
+    assert [case["expected_status"] for case in cases] == [403, 200]
+
+
+def test_rejects_role_matrix_combined_with_single_role(tmp_path):
+    config = write_config(tmp_path, """cases:
+  - id: conflicting-matrix
+    method: GET
+    path: /profile
+    role: USER_TOKEN
+    expected_status: 200
+    role_matrix:
+      - {suffix: user, role: USER_TOKEN, expected_status: 200}
+""")
+    with pytest.raises(ValueError, match="cannot be combined"):
+        load_cases(config)
+
+
+def test_rejects_duplicate_role_matrix_suffixes(tmp_path):
+    config = write_config(tmp_path, """cases:
+  - id: duplicate-matrix
+    method: GET
+    path: /profile
+    role_matrix:
+      - {suffix: user, role: USER_A_TOKEN, expected_status: 200}
+      - {suffix: user, role: USER_B_TOKEN, expected_status: 403}
+""")
+    with pytest.raises(ValueError, match="Duplicate case id"):
+        load_cases(config)
