@@ -4,60 +4,35 @@ This guide maps the visual references to the functionality that AuthZ Regression
 
 ## Workflow view
 
-## Five-image visual reference set
+## Workflow documentation and visual
 
-### Architecture and execution data flow
+The five illustrations below document the project architecture, authorization workflow, and interactive test-report experience. They are visual documentation assets, not screenshots of a live web application. The generated HTML report is populated from actual CLI results.
 
-![Architecture diagram](images/architecture.svg)
+### 1. Architecture and data flow
 
-### Workflow workspace
+![Architecture and data flow](images/architecture.svg)
 
-![Workflow workspace reference](images/workflow-editor.svg)
+### 2. Authorization workflow workspace
 
-This is a visual explanation of the safe CLI pipeline. It does not mean the repository contains a visual node editor, live API tester, API gateway, or deploy/activate function.
+![Authorization workflow workspace](images/workflow-editor.svg)
 
-### Test execution dashboard
+This illustrates the restricted CLI workflow. It does not represent a shipped drag-and-drop editor or API gateway.
 
-![Test execution dashboard](images/report-dashboard-preview.svg)
+### 3. Picture 3 — Interactive test report: Test execution dashboard
 
-### Case-level outcome report
+![Interactive test report dashboard](images/report-dashboard-preview.svg)
+
+The generated report implements searchable test selection, status navigation, overview controls, and case-level detail.
+
+### 4. Case outcome report
 
 ![Case outcome report](images/report-preview.svg)
 
-### Test-plan detail and execution-step table
+### 5. Test-plan detail report
 
 ![Test-plan detail report](images/test-plan-detail-preview.svg)
 
-### CLI terminal output
-
-![Terminal output preview](images/terminal-report.svg)
-
-These SVGs are original illustrations with fictional sample values. The generated HTML report, unlike the SVG previews, is populated from actual run results.
-
-
-![Authorization workflow illustration](images/workflow-editor.svg)
-
-The visual sequence represents the CLI execution pipeline, not a drag-and-drop policy editor. A test run proceeds through:
-
-1. **Identity selection** — a case selects an environment-variable name; the bearer token is read at runtime and is never written into the report.
-2. **Request validation and dispatch** — the runner validates the exact hostname allow-list, HTTPS requirement for non-loopback targets, and the allowed read-only methods: GET, HEAD, and OPTIONS. Redirects are disabled and TLS verification remains enabled.
-3. **Expectation evaluation** — the actual HTTP status is compared with the expected status supplied by the test author. Optional exact response-header assertions are checked too.
-4. **Report generation** — the CLI writes JSON and, when requested, a self-contained HTML report.
-
-### Configuration example
-
-~~~yaml
-cases:
-  - id: user-a-cannot-read-user-b
-    method: GET
-    path: /api/users/synthetic-user-b
-    role: TEST_USER_A_TOKEN
-    expected_status: 403
-    expected_headers:
-      X-Content-Type-Options: nosniff
-~~~
-
-The expected result is application-specific and must be chosen by the maintainer. The tool does not infer policy.
+This illustrates the coverage/precondition sections and execution detail table. Preconditions are explicitly marked as not configured because the current YAML schema does not define them.
 
 ## Test report dashboard
 
