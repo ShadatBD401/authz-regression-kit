@@ -117,3 +117,20 @@ paths:
 """)
     with pytest.raises(ValueError, match="Invalid OpenAPI path"):
         generate_cases(spec)
+
+
+
+def test_rejects_non_mapping_path_params(tmp_path):
+    spec = write_spec(tmp_path, """openapi: 3.1.0
+paths:
+  /health:
+    get:
+      x-authz-regression:
+        checks:
+          - id: bad-path-params
+            role: USER_TOKEN
+            expected_status: 200
+            path_params: []
+""")
+    with pytest.raises(ValueError, match="path_params must be a mapping"):
+        generate_cases(spec)
