@@ -46,3 +46,20 @@ def test_html_report_handles_empty_results(tmp_path):
     html = output.read_text(encoding="utf-8")
     assert "No test cases were included" in html
     assert "0 passed, 0 failed, 0 skipped" in html
+
+
+def test_html_report_has_test_plan_navigation_and_print_controls(tmp_path):
+    output = tmp_path / "report.html"
+    write_html_report([
+        CaseResult("case-one", "GET", "/one", 200, 200, True, "Matched expectations"),
+        CaseResult("case-two", "HEAD", "/two", 403, 200, False, "Mismatch"),
+    ], output)
+    html = output.read_text(encoding="utf-8")
+    assert "Test coverage" in html
+    assert "Preconditions" in html
+    assert "Action" in html and "Expected result" in html and "Actual result" in html
+    assert "data-jump=\"0\"" in html and "data-jump=\"1\"" in html
+    assert "previous-case" in html and "next-case" in html
+    assert "window.print()" in html
+    assert "Hide overview" in html
+    assert "The current YAML case schema does not define setup or precondition steps" in html
