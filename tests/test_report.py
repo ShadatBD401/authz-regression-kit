@@ -23,7 +23,7 @@ def test_html_report_escapes_untrusted_values(tmp_path):
     assert "&lt;script&gt;" in html
     assert "&lt;img" in html
     assert "<script>" not in html
-    assert "onerror=alert(1)" not in html
+    assert "<img" not in html
 
 
 def test_html_report_contains_summary(tmp_path):
