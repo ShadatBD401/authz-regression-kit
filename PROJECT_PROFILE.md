@@ -53,6 +53,8 @@ AuthZ Regression Kit makes authorization expectations repeatable. A maintainer d
 
 ## 3. Visual overview
 
+The workflow and report references are translated into repository-hosted illustrations. The report dashboard is generated from real CLI results; the workflow view documents the CLI pipeline rather than claiming a shipped graphical editor. See [Workflow and Report Dashboard](docs/WORKFLOW_AND_REPORTS.md).
+
 ### Architecture
 
 ![AuthZ Regression Kit architecture](docs/images/architecture.svg)
