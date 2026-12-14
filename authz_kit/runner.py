@@ -27,6 +27,7 @@ class CaseResult:
     passed: bool
     message: str
     header_failures: list[str] = field(default_factory=list)
+    headers_checked: bool = False
 
 
 def load_cases(path: str | Path) -> list[dict]:
@@ -212,6 +213,7 @@ def run_cases(config_path: str | Path, base_url: str, allowed_hosts: set[str]) -
                 results.append(CaseResult(
                     case["id"], case["method"].upper(), case["path"],
                     case["expected_status"], actual, passed, message, header_failures,
+                    bool(expected_headers),
                 ))
             except httpx.HTTPError as exc:
                 results.append(CaseResult(
