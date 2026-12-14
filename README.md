@@ -1,113 +1,113 @@
 # AuthZ Regression Kit
 
-A small, configuration-driven test runner for checking **known authorization expectations** in APIs you own or are explicitly authorized to test.
+**Repeatable authorization checks for APIs you own or are explicitly authorized to test.**
 
-It is designed for repeatable regression testing in CI—not internet-wide scanning, exploitation, or proof of bounty eligibility.
+AuthZ Regression Kit is a small Python command-line tool for expressing authorization expectations as YAML cases and checking them against an API. It is intended for regression testing during development and CI—not internet-wide scanning or exploitation.
 
-## Why this exists
+## Project at a glance
 
-Authorization bugs often return a successful HTTP response when a caller should be denied. This kit lets a team encode expected outcomes for representative roles and resources, then rerun those checks after application changes.
+- Python 3.10+
+- YAML-driven test cases
+- Bearer tokens read from environment variables
+- Exact hostname allow-list
+- Read-only HTTP methods: GET, HEAD and OPTIONS
+- Redirects disabled and TLS certificate verification enabled
+- JSON result report and CI-friendly exit codes
 
-## Features
+## How it works
 
-- YAML test cases with explicit method, path, role, and expected status
-- Credentials supplied through environment variables (never committed)
-- Strict target allow-list to reduce accidental testing of the wrong host
-- No crawling, fuzzing, payload generation, or destructive requests
-- JSON report and non-zero exit code on failed expectations
-- Local mock API example and pytest tests
+![AuthZ Regression Kit architecture](docs/assets/architecture.svg)
+
+1. Define an expected authorization outcome in examples/cases.yaml.
+2. Start a local mock API or point the runner at an explicitly authorized test API.
+3. Provide test credentials through environment variables.
+4. Run the cases. Each actual HTTP status is compared with its expected status.
+5. Review the terminal summary and generated JSON report.
 
 ## Quick start
 
-Requires Python 3.10+.
+Install Python 3.10 or newer, then from the repository root create a virtual environment and install the project with its development dependencies:
 
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.venv\\Scripts\\Activate.ps1
-# macOS/Linux:
-source .venv/bin/activate
+    python -m venv .venv
+    # Windows PowerShell: .venv\\Scripts\\Activate.ps1
+    # macOS/Linux: source .venv/bin/activate
+    python -m pip install -e ".[dev]"
 
-pip install -e ".[dev]"
-```
+Start the local demonstration API in terminal 1:
 
-Run the included local example:
+    python examples/mock_api.py
 
-```bash
-python examples/mock_api.py
-```
+In terminal 2, set the demonstration credential and run the test cases:
 
-In another terminal:
+    # Windows PowerShell
+    $env:TEST_USER_A_TOKEN = "demo-user-token"
+    python -m authz_kit run examples/cases.yaml --base-url http://127.0.0.1:8080 --allow-host 127.0.0.1
 
-```bash
-python -m authz_kit run examples/cases.yaml \
-  --base-url http://127.0.0.1:8080 \
-  --allow-host 127.0.0.1
-```
+    # macOS/Linux
+    export TEST_USER_A_TOKEN=demo-user-token
+    python -m authz_kit run examples/cases.yaml --base-url http://127.0.0.1:8080 --allow-host 127.0.0.1
 
-The sample uses deliberately fake tokens and a local-only mock server.
+The local mock server binds to loopback only and uses synthetic responses and a fake token. Do not reuse this token anywhere else.
 
-## Configuration
+## Example case
 
-See [`examples/cases.yaml`](examples/cases.yaml). Each case includes:
+    cases:
+      - id: user-cannot-read-admin-health
+        method: GET
+        path: /api/admin/health
+        role: TEST_USER_A_TOKEN
+        expected_status: 403
+        description: A normal user must not access an admin-only endpoint.
 
-- `id`: stable identifier
-- `method`: GET, HEAD, or OPTIONS only by default
-- `path`: path relative to the base URL
-- `role`: name of an environment variable containing a bearer token
-- `expected_status`: expected HTTP status
-- `description`: human-readable intent
+The role field names the environment variable that contains the bearer token; it is not the token itself. See examples/cases.yaml for the complete sample.
 
-Example:
+## Functionality guide
 
-```yaml
-cases:
-  - id: user-cannot-read-another-users-profile
-    method: GET
-    path: /api/users/other-user
-    role: TEST_USER_A_TOKEN
-    expected_status: 403
-    description: A regular user must not read another user's private profile.
-```
+| Component | Purpose |
+| --- | --- |
+| YAML case loader | Validates required fields, unique case IDs, methods, paths and expected HTTP status codes. |
+| Target guard | Requires an explicit exact-host allow-list; remote targets require HTTPS. |
+| HTTP runner | Sends one request per case with a bearer token, a 10-second timeout and redirects disabled. |
+| Result comparison | Compares the returned status code with the expected status. |
+| JSON report | Writes a summary and per-case results to authz-report.json by default. |
+| CLI exit status | Returns 0 for all passing cases, 1 for failed expectations and 2 for configuration/invocation errors. |
 
-Set `TEST_USER_A_TOKEN` in your shell. Do not put real tokens in YAML, source code, issues, or screenshots.
+See docs/FUNCTIONALITY.md for detailed usage, examples, limitations and troubleshooting.
 
-## Safety model
+## Safety boundaries
 
-- Only test systems you own or have written permission to assess.
-- The runner requires an explicit `--allow-host` match.
-- Only GET, HEAD, and OPTIONS are accepted unless the code is deliberately extended.
-- Redirects are not followed.
-- TLS verification remains enabled.
-- The tool does not discover endpoints or create test data.
-- Use synthetic accounts and non-production environments whenever possible.
-
-## Exit codes
-
-- `0`: all checks matched their expected status
-- `1`: one or more checks did not match
-- `2`: invalid configuration or invocation error
+- Only assess systems you own or have explicit written permission to test.
+- Use synthetic accounts and staging systems where possible.
+- The runner currently allows GET, HEAD and OPTIONS only.
+- It does not follow redirects, crawl endpoints, fuzz inputs, create records or perform destructive actions.
+- TLS verification is enabled. Plain HTTP is accepted only for localhost/loopback.
+- Keep credentials in environment variables or a secrets manager. Never commit tokens or paste them into issues.
+- A passing status-code check is evidence of that one expectation only; it is not proof that an entire application is secure.
 
 ## Development
 
-```bash
-pip install -e ".[dev]"
-pytest -q
-ruff check .
-```
-
-## Roadmap
-
-- [ ] OpenAPI operation-to-test-case generator (read-only)
-- [ ] GitHub Actions example with secret-backed test credentials
-- [ ] HTML report
-- [ ] Optional response-header assertions
-- [ ] Maintainer guide and contribution templates
+    python -m pip install -e ".[dev]"
+    pytest -q
+    ruff check .
 
 ## Contributing
 
-Issues and pull requests are welcome. Please include a minimal reproducible example, avoid sharing secrets or customer data, and run tests before submitting.
+Bug reports, documentation improvements and focused pull requests are welcome. Read CONTRIBUTING.md before opening a PR. Good first contributions include tests for validation edge cases, clearer error messages, documentation and safe report improvements.
+
+## Project links
+
+- [Functionality guide](docs/FUNCTIONALITY.md)
+- [Contribution guide](CONTRIBUTING.md)
+- [Example cases](examples/cases.yaml)
+- [Open issues](https://github.com/ShadatBD401/authz-regression-kit/issues)
+- [Discussions](https://github.com/ShadatBD401/authz-regression-kit/discussions) (enable Discussions in repository settings before using)
+- [Releases](https://github.com/ShadatBD401/authz-regression-kit/releases)
+- [Packages](https://github.com/ShadatBD401/authz-regression-kit/packages)
+
+## Maintainer and community
+
+Created and maintained by [ShadatBD401](https://github.com/ShadatBD401). Contributions are welcome; see the contributor guide to get started.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See LICENSE.
