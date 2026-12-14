@@ -30,7 +30,7 @@ class CaseResult:
 
 
 def load_cases(path: str | Path) -> list[dict]:
-    """Load and strictly validate a YAML case file before making requests."""
+    """Load, expand, and strictly validate a YAML case file before requests."""
     try:
         raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     except (OSError, UnicodeError, yaml.YAMLError) as exc:
@@ -42,17 +42,52 @@ def load_cases(path: str | Path) -> list[dict]:
     if not isinstance(cases, list) or not cases:
         raise ValueError("Configuration must contain a non-empty 'cases' list.")
 
+    expanded: list[dict] = []
+    for index, case in enumerate(cases, start=1):
+        if not isinstance(case, dict):
+            raise ValueError(f"Case {index} must be a mapping.")
+        base_id = case.get("id")
+        if not isinstance(base_id, str) or not _CASE_ID.fullmatch(base_id):
+            raise ValueError(f"Case {index}: id must be 1-128 safe characters.")
+
+        if "role_matrix" not in case:
+            expanded.append(case)
+            continue
+        if "role" in case or "expected_status" in case:
+            raise ValueError(
+                f"{base_id}: role_matrix cannot be combined with top-level role or expected_status."
+            )
+        matrix = case["role_matrix"]
+        if not isinstance(matrix, list) or not matrix:
+            raise ValueError(f"{base_id}: role_matrix must be a non-empty list.")
+        for variant_index, variant in enumerate(matrix, start=1):
+            if not isinstance(variant, dict) or not {"suffix", "role", "expected_status"}.issubset(variant):
+                raise ValueError(
+                    f"{base_id}: role_matrix entry {variant_index} requires suffix, role, and expected_status."
+                )
+            suffix = variant["suffix"]
+            if not isinstance(suffix, str) or not _CASE_ID.fullmatch(suffix):
+                raise ValueError(f"{base_id}: role_matrix suffix must be 1-128 safe characters.")
+            generated_id = f"{base_id}-{suffix}"
+            if not _CASE_ID.fullmatch(generated_id):
+                raise ValueError(f"{base_id}: generated role-matrix case id exceeds 128 safe characters.")
+            generated = {key: value for key, value in case.items() if key != "role_matrix"}
+            generated["id"] = generated_id
+            generated["role"] = variant["role"]
+            generated["expected_status"] = variant["expected_status"]
+            if "expected_headers" in variant:
+                generated["expected_headers"] = variant["expected_headers"]
+            expanded.append(generated)
+
     seen: set[str] = set()
     required = {"id", "method", "path", "role", "expected_status"}
-    for index, case in enumerate(cases, start=1):
-        if not isinstance(case, dict) or not required.issubset(case):
+    for index, case in enumerate(expanded, start=1):
+        if not required.issubset(case):
             raise ValueError(
-                f"Case {index} must be a mapping containing: {', '.join(sorted(required))}"
+                f"Case {index} must contain: {', '.join(sorted(required))}"
             )
 
         case_id = case["id"]
-        if not isinstance(case_id, str) or not _CASE_ID.fullmatch(case_id):
-            raise ValueError(f"Case {index}: id must be 1-128 safe characters.")
         if case_id in seen:
             raise ValueError(f"Duplicate case id: {case_id}")
         seen.add(case_id)
@@ -89,13 +124,13 @@ def load_cases(path: str | Path) -> list[dict]:
                 not isinstance(name, str)
                 or not _HEADER_NAME.fullmatch(name)
                 or not isinstance(value, str)
-                or any(ord(char) < 32 and char != "\t" for char in value)
+                or any((ord(char) < 32 and char != "\t") or ord(char) == 127 for char in value)
                 or "\r" in value
                 or "\n" in value
             ):
                 raise ValueError(f"{case_id}: expected_headers must contain valid header names and safe string values.")
 
-    return cases
+    return expanded
 
 
 def _normalize_hostname(hostname: str) -> str:
