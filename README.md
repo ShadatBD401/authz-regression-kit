@@ -83,7 +83,7 @@ See docs/FUNCTIONALITY.md for detailed usage, examples, limitations and troubles
 - Only assess systems you own or have explicit written permission to test.
 - Use synthetic accounts and staging systems where possible.
 - The runner currently allows GET, HEAD and OPTIONS only.
-- It does not follow redirects, crawl endpoints, fuzz inputs, create records or perform destructive actions.
+- It does not follow redirects, crawl endpoints, fuzz inputs or use mutating HTTP methods; it does not intentionally create test records.
 - TLS verification is enabled. Plain HTTP is accepted only for localhost/loopback.
 - Keep credentials in environment variables or a secrets manager. Never commit tokens or paste them into issues.
 - A passing status-code check is evidence of that one expectation only; it is not proof that an entire application is secure.
