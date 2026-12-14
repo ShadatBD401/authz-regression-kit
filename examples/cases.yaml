@@ -1,0 +1,14 @@
+cases:
+  - id: anonymous-cannot-read-private-profile
+    method: GET
+    path: /api/private/profile
+    role: TEST_USER_A_TOKEN
+    expected_status: 200
+    description: Authenticated test user can read their own profile.
+
+  - id: user-cannot-read-admin-health
+    method: GET
+    path: /api/admin/health
+    role: TEST_USER_A_TOKEN
+    expected_status: 403
+    description: A normal user must not access an admin-only endpoint.
