@@ -15,7 +15,22 @@ def write_html_report(results: list[CaseResult], output: str | Path) -> None:
     failed = total - passed
     skipped = 0  # The runner currently treats missing credentials as failures.
     pass_pct = round((passed / total) * 100) if total else 0
-    fail_pct = 100 - pass_pct if total else 0
+    fail_pct = round((failed / total) * 100) if total else 0
+    skip_pct = 100 - pass_pct - fail_pct if total else 0
+    request_pass = sum(result.actual_status is not None for result in results)
+    request_fail = total - request_pass
+    status_pass = sum(result.actual_status == result.expected_status for result in results if result.actual_status is not None)
+    status_fail = sum(result.actual_status != result.expected_status for result in results if result.actual_status is not None)
+    status_skip = total - request_pass
+    header_pass = sum(result.headers_checked and result.actual_status is not None and not result.header_failures for result in results)
+    header_fail = sum(result.headers_checked and result.actual_status is not None and bool(result.header_failures) for result in results)
+    header_skip = total - header_pass - header_fail
+    step_pass = request_pass + status_pass + header_pass
+    step_fail = request_fail + status_fail + header_fail
+    step_skip = status_skip + header_skip
+    step_total = step_pass + step_fail + step_skip
+    step_pass_pct = round(step_pass / step_total * 100) if step_total else 0
+    step_fail_pct = round(step_fail / step_total * 100) if step_total else 0
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
     cards: list[str] = []
@@ -94,7 +109,7 @@ h1 {{ font-size:1.65rem; margin:.2rem 0 .35rem; }} .sub {{ color:#667085; margin
 .donut:after {{ content:""; position:absolute; inset:20px; background:white; border-radius:50%; }}
 .legend {{ display:grid; gap:9px; color:#596579; font-size:.86rem; }}
 .legend span:before {{ content:""; display:inline-block; width:9px; height:9px; border-radius:2px;
-  background:var(--swatch); margin-right:9px; }} .legend b {{ color:#263244; margin-left:5px; }}
+  background:var(--swatch); margin-right:9px; }} .legend b {{ color:#263244; margin-left:5px; }}\n.chart-note {{ color:#8490a0; font-size:.72rem; margin:14px 0 0; }}
 .content {{ display:grid; grid-template-columns:minmax(260px, .72fr) minmax(0, 1.8fr);
   gap:14px; margin-top:18px; align-items:start; }}
 .panel {{ background:white; border:1px solid #e3e8ef; border-radius:12px; overflow:hidden; }}
