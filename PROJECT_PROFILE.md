@@ -59,11 +59,17 @@ The workflow and report references are translated into repository-hosted illustr
 
 ![AuthZ Regression Kit architecture](docs/images/architecture.svg)
 
-### Illustrative report preview
+### Authorization workflow
 
-![Illustrative report preview](docs/images/report-preview.svg)
+![Authorization workflow illustration](docs/images/workflow-editor.svg)
 
-The report graphic is a designed illustration using fictional case names and values. It is not a screenshot of a real target, production service, or captured test run.
+The workflow graphic documents the CLI execution stages and safety gates. It is an illustration, not a screenshot or a claim that a graphical node editor is shipped.
+
+### HTML test report dashboard
+
+![Interactive HTML report dashboard preview](docs/images/report-dashboard-preview.svg)
+
+The dashboard illustration shows the layout of the generated standalone HTML report. Actual report values come from CLI test results; the preview itself uses fictional example values. See [Workflow and Report Dashboard](docs/WORKFLOW_AND_REPORTS.md) for the report behavior and limitations.
 
 ### Main execution sequence
 
