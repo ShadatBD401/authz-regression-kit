@@ -93,7 +93,9 @@ def generate_cases(spec_path: str | Path) -> list[dict]:
                     raise ValueError(f"{case_id}: expected_status must be an HTTP status integer.")
 
                 values = check.get("path_params", {})
-                if not isinstance(values, dict) or set(values) != placeholders:
+                if not isinstance(values, dict):
+                    raise ValueError(f"{case_id}: path_params must be a mapping.")
+                if set(values) != placeholders:
                     if placeholders:
                         raise ValueError(
                             f"{case_id}: path_params must provide exactly: "
