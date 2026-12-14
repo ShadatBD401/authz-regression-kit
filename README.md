@@ -139,6 +139,8 @@ The development branch's recorded CI run completed 47 tests on each of Python 3.
 
 ## Documentation
 
+- [Repository profile, GitHub About setup, release/package guidance, and contributor onboarding](PROJECT_PROFILE.md)
+
 - [Functional guide](docs/FUNCTIONAL_GUIDE.md)
 - [Architecture and design](docs/ARCHITECTURE.md)
 - [Contributing](CONTRIBUTING.md)
