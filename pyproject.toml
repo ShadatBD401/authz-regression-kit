@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "authz-regression-kit"
+version = "0.1.0"
+description = "Safe, configuration-driven authorization regression checks for APIs you own."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "ShadatBD401"}]
+dependencies = ["httpx>=0.27,<1", "PyYAML>=6,<7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9", "ruff>=0.6"]
+
+[project.scripts]
+authz-kit = "authz_kit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["authz_kit*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
