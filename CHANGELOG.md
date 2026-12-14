@@ -4,6 +4,12 @@ All notable project changes are documented here.
 
 ## Unreleased
 
+### v0.3.0 development candidate
+- Added optional standalone HTML reports with HTML escaping and response-header assertions.
+- Added dependency audit automation and Dependabot update configuration.
+- Added a repository-scoped security review document with explicit scope and limitations.
+
+
 ### v0.2.0 development candidate
 - Hardened configuration and target validation, added an explicitly annotated OpenAPI importer, and added a Python 3.10–3.13 CI matrix.
 - Expanded the automated suite to cover local HTTP execution and OpenAPI conversion.
