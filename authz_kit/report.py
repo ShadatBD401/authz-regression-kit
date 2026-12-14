@@ -165,20 +165,20 @@ it does not include response bodies or bearer-token values. Missing credentials 
 in the current runner.</footer>
 </main>
 <script>
-(() => {
+(() => {{
   const rows = [...document.querySelectorAll(".case-row")];
   const details = [...document.querySelectorAll(".case-detail")];
   const search = document.getElementById("case-search");
   function select(index) {
     rows.forEach((row, i) => row.setAttribute("aria-pressed", String(i === index)));
-    details.forEach((detail, i) => { detail.hidden = i !== index; });
+    details.forEach((detail, i) => {{ detail.hidden = i !== index; }});
   }
   rows.forEach((row, index) => row.addEventListener("click", () => select(index)));
   search.addEventListener("input", () => {
     const term = search.value.toLowerCase();
-    rows.forEach(row => { row.hidden = !row.textContent.toLowerCase().includes(term); });
+    rows.forEach(row => {{ row.hidden = !row.textContent.toLowerCase().includes(term); }});
   });
-})();
+}})();
 </script>
 </body></html>
 """
