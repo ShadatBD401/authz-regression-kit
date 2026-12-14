@@ -1,7 +1,5 @@
-import pytest
-
 from authz_kit.report import write_html_report
-from authz_kit.runner import CaseResult, load_cases
+from authz_kit.runner import CaseResult
 
 
 def test_html_report_escapes_untrusted_values(tmp_path):
