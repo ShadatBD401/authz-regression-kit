@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="360" viewBox="0 0 1120 360" role="img" aria-labelledby="t d">
+<title id="t">AuthZ Regression Kit request flow</title><desc id="d">The runner validates the YAML and hostname, loads an environment token, sends one allowed request, compares the status, and writes a JSON report.</desc>
+<rect width="1120" height="360" rx="24" fill="#0b1220"/><text x="48" y="54" fill="#f8fafc" font-family="Arial,sans-serif" font-size="26" font-weight="700">One case, one controlled request</text>
+<g font-family="Arial,sans-serif" font-size="15" text-anchor="middle">
+<g><rect x="38" y="120" width="164" height="110" rx="14" fill="#17263d" stroke="#60a5fa" stroke-width="2"/><text x="120" y="158" fill="#dbeafe" font-weight="700">1 · Load case</text><text x="120" y="187" fill="#cbd5e1">Validate YAML</text></g>
+<g><rect x="246" y="120" width="164" height="110" rx="14" fill="#17263d" stroke="#60a5fa" stroke-width="2"/><text x="328" y="158" fill="#dbeafe" font-weight="700">2 · Guard target</text><text x="328" y="187" fill="#cbd5e1">Check exact host</text></g>
+<g><rect x="454" y="120" width="164" height="110" rx="14" fill="#17263d" stroke="#60a5fa" stroke-width="2"/><text x="536" y="158" fill="#dbeafe" font-weight="700">3 · Send request</text><text x="536" y="187" fill="#cbd5e1">Allowed method</text></g>
+<g><rect x="662" y="120" width="164" height="110" rx="14" fill="#17263d" stroke="#60a5fa" stroke-width="2"/><text x="744" y="158" fill="#dbeafe" font-weight="700">4 · Compare</text><text x="744" y="187" fill="#cbd5e1">Expected / actual</text></g>
+<g><rect x="870" y="120" width="212" height="110" rx="14" fill="#12352f" stroke="#34d399" stroke-width="2"/><text x="976" y="158" fill="#d1fae5" font-weight="700">5 · Report</text><text x="976" y="187" fill="#d1fae5">Terminal + JSON</text></g>
+</g>
+<g stroke="#94a3b8" stroke-width="3" fill="none"><path d="M202 175 H238 M410 175 H446 M618 175 H654 M826 175 H862"/><path d="M229 166 L238 175 L229 184 M437 166 L446 175 L437 184 M645 166 L654 175 L645 184 M853 166 L862 175 L853 184"/></g>
+<text x="48" y="292" fill="#94a3b8" font-family="Arial,sans-serif" font-size="14">A missing token fails the case without making a network request. Redirects are not followed.</text>
+</svg>
