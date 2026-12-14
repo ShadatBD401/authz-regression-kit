@@ -1,6 +1,6 @@
 import pytest
 
-from authz_kit.openapi import generate_cases, write_cases
+from authz_kit.openapi import generate_cases, write_cases\nfrom authz_kit.runner import load_cases
 
 
 def write_spec(tmp_path, content):
@@ -101,7 +101,7 @@ def test_writes_runner_compatible_yaml(tmp_path):
     }]
     output = tmp_path / "generated.yaml"
     write_cases(cases, output)
-    assert "cases:" in output.read_text(encoding="utf-8")
+    assert "cases:" in output.read_text(encoding="utf-8")\n    assert load_cases(output)[0]["id"] == "health-check"
     assert generate_cases(write_spec(tmp_path, """openapi: 3.1.0
 paths:
   /health:
