@@ -113,3 +113,24 @@ Created and maintained by [ShadatBD401](https://github.com/ShadatBD401). Contrib
 ## License
 
 MIT. See LICENSE.
+
+---
+
+## Visual walkthrough
+
+These are documentation illustrations, not screenshots of a live application.
+
+![Execution flow](docs/images/execution-flow.svg)
+
+![Illustrative terminal report](docs/images/terminal-report.svg)
+
+## Releases, packages, and contributors
+
+- **Releases:** [View release history](https://github.com/ShadatBD401/authz-regression-kit/releases). The version in CHANGELOG.md does not itself mean a GitHub Release has been published.
+- **Packages:** [View repository packages](https://github.com/users/ShadatBD401/packages?repo_name=authz-regression-kit). Package publication is not claimed until a real package is built and published.
+- **Contributors:** [View the contributor graph](https://github.com/ShadatBD401/authz-regression-kit/graphs/contributors). GitHub attributes contributors based on commit history; do not add placeholder names.
+- **Inviting developers:** Maintainers can invite confirmed collaborators from Settings → Collaborators and teams. Invite only people whose GitHub usernames are known and who have agreed to participate.
+
+Suggested repository description: “A safe, YAML-driven Python CLI for repeatable API authorization regression checks with explicit host allow-listing and JSON reports.”
+
+Suggested topics: authorization, access-control, security-testing, regression-testing, api-security, python, pytest, devsecops.
