@@ -167,3 +167,45 @@ def test_run_cases_against_local_server_and_missing_token(tmp_path, monkeypatch)
 def test_rejects_control_characters_in_base_url():
     with pytest.raises(ValueError, match="whitespace or control"):
         _validate_target("https://example.com\\n@evil.test", {"example.com"})
+
+
+def test_response_header_assertion_is_enforced(tmp_path, monkeypatch):
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+
+        def log_message(self, *_args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        monkeypatch.setenv("HEADER_TOKEN", "synthetic-token")
+        config = write_config(tmp_path, """cases:
+  - id: response-header-check
+    method: GET
+    path: /profile
+    role: HEADER_TOKEN
+    expected_status: 200
+    expected_headers:
+      X-Content-Type-Options: nosniff
+      X-Frame-Options: DENY
+""")
+        result = run_cases(
+            config,
+            f"http://127.0.0.1:{server.server_port}",
+            {"127.0.0.1"},
+        )[0]
+        assert result.passed is False
+        assert result.actual_status == 200
+        assert result.header_failures == ["X-Frame-Options"]
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
