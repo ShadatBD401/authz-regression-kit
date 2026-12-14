@@ -15,7 +15,9 @@ Authorization defects such as broken object-level authorization (BOLA/IDOR) and 
 - Exact hostname allow-list with HTTPS required for non-loopback targets.
 - Only GET, HEAD, and OPTIONS requests are accepted by default.
 - Redirects are not followed and TLS certificate verification stays enabled.
-- JSON results and non-zero process exit when expectations fail.
+- JSON and optional standalone HTML reports; report fields are HTML-escaped.
+- Optional exact response-header assertions (mismatch names only in reports).
+- Non-zero process exit when expectations fail.
 - Local synthetic API example and automated tests.
 - GitHub Actions workflow for tests and linting across Python versions.
 
@@ -129,7 +131,17 @@ These controls reduce accidental risk; they do not replace authorization, test p
 
 ## Reports and exit codes
 
-The default output is `authz-report.json`; override it with `--json-report`.
+The default output is `authz-report.json`; override it with `--json-report`. Add `--html-report authz-report.html` to write a standalone HTML report. Dynamic values are HTML-escaped; reports do not include response bodies or bearer tokens.
+
+Cases may optionally assert response headers:
+
+```yaml
+expected_headers:
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+```
+
+Header names are case-insensitive. A mismatch fails the case, and the report lists only the mismatched header names—not their values.
 
 - `0`: every check matched its expected status.
 - `1`: at least one check failed or lacked a required credential.
@@ -151,8 +163,8 @@ Pull requests run the same tests and lint checks through GitHub Actions. See [CO
 
 - [x] Read-only OpenAPI 3.x operation importer with explicit expected-status annotations.
 - [ ] Role and cross-account scenario templates.
-- [ ] Optional response-header assertions.
-- [ ] HTML report output.
+- [x] Optional response-header assertions.
+- [x] Standalone HTML report output.
 - [ ] Release automation and package publishing.
 
 ## Contributing
