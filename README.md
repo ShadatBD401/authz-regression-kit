@@ -143,7 +143,13 @@ This is a visual guide to the generated HTML report. The actual report provides 
 
 ![Case outcome report](docs/images/report-preview.svg)
 
-### 5. Terminal execution output
+### 5. Test-plan detail and step table
+
+![Test-plan detail report](docs/images/test-plan-detail-preview.svg)
+
+This reference illustrates the case-level coverage/precondition sections and the action/data/expected/actual/status table.
+
+### 6. Terminal execution output
 
 ![Terminal execution output](docs/images/terminal-report.svg)
 
