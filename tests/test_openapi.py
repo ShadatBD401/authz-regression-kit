@@ -1,6 +1,7 @@
 import pytest
 
-from authz_kit.openapi import generate_cases, write_cases\nfrom authz_kit.runner import load_cases
+from authz_kit.openapi import generate_cases, write_cases
+from authz_kit.runner import load_cases
 
 
 def write_spec(tmp_path, content):
@@ -101,12 +102,18 @@ def test_writes_runner_compatible_yaml(tmp_path):
     }]
     output = tmp_path / "generated.yaml"
     write_cases(cases, output)
-    assert "cases:" in output.read_text(encoding="utf-8")\n    assert load_cases(output)[0]["id"] == "health-check"
-    assert generate_cases(write_spec(tmp_path, """openapi: 3.1.0
+    assert "cases:" in output.read_text(encoding="utf-8")
+    assert load_cases(output)[0]["id"] == "health-check"
+
+
+def test_rejects_unsafe_openapi_path(tmp_path):
+    spec = write_spec(tmp_path, """openapi: 3.1.0
 paths:
-  /health:
+  //evil.example/path:
     get:
       x-authz-regression:
         checks:
-          - {id: health-check, role: HEALTH_TOKEN, expected_status: 200}
-"""))[0]["path"] == "/health"
+          - {id: unsafe-route, role: USER_TOKEN, expected_status: 200}
+""")
+    with pytest.raises(ValueError, match="Invalid OpenAPI path"):
+        generate_cases(spec)
