@@ -109,51 +109,43 @@ authz-kit generate-openapi openapi.yaml --output authz-cases.generated.yaml
 
 Review generated YAML before execution. See [examples/openapi.yaml](examples/openapi.yaml).
 
-## Report dashboard
-
-![Interactive HTML report dashboard preview](docs/images/report-dashboard-preview.svg)
-
-The generated HTML report includes test and execution-step summaries, a searchable test list, status navigation, previous/next case controls, expandable coverage and precondition notes, detailed action/data/expected/actual result rows, and browser print-to-PDF support. It is a standalone HTML file; no server or external JavaScript package is required.
-
-The SVG above is a design preview with fictional values. The generated report uses the actual CLI results. The current YAML schema does not collect assignees, release versions, milestones, test-environment labels, or setup/precondition steps, so the report does not invent those fields. It also does not draw a historical trend chart because the runner does not retain timestamped history between runs. See the [workflow and dashboard guide](docs/WORKFLOW_AND_REPORTS.md).
-
 Exit codes: `0` all checks matched; `1` a check failed or lacked a required credential; `2` invalid invocation/configuration.
 
-## Visual tour
+## Workflow documentation and visual
 
-The repository includes six complementary visuals: architecture, the workflow workspace, the interactive report layout, case-level outcome details, the test-plan detail table, and terminal output. These are repository-hosted SVG illustrations; any sample values shown are fictional.
+The following five illustrations document the project's architecture, safe authorization workflow, and test-report experience. They are illustrative documentation assets; the generated HTML report is populated from real CLI execution results.
 
-### 1. Architecture
+### 1. Architecture and data flow
 
-![Architecture and data flow](docs/images/architecture.svg)
+![AuthZ Regression Kit architecture and data flow](docs/images/architecture.svg)
+
+Shows how YAML/OpenAPI input is validated, executed through the restricted HTTP runner, checked against expected outcomes, and written to JSON/HTML reports.
 
 ### 2. Authorization workflow workspace
 
-![Workflow workspace reference](docs/images/workflow-editor.svg)
+![Authorization workflow workspace](docs/images/workflow-editor.svg)
 
-This view documents the safe CLI pipeline and its guardrails. It is not a shipped drag-and-drop policy editor or live API tester.
+A visual representation of the authorization-check pipeline and its guardrails. It is documentation, not a claim that the project ships a drag-and-drop workflow editor.
 
-### 3. Test execution dashboard
+### 3. Picture 3 — Interactive test report: Test execution dashboard
 
-![Test execution dashboard](docs/images/report-dashboard-preview.svg)
+![Interactive test report — test execution dashboard](docs/images/report-dashboard-preview.svg)
 
-This is a visual guide to the generated HTML report. The actual report provides working search, case selection, navigation, detail sections, and print-to-PDF.
+Shows a summary of test outcomes and navigation through individual test cases. The generated HTML report provides working search, case selection, status navigation, and overview controls.
 
 ### 4. Case outcome report
 
 ![Case outcome report](docs/images/report-preview.svg)
 
-### 5. Test-plan detail and step table
+Illustrates the case-level result and expected-versus-actual outcome presentation.
+
+### 5. Test-plan detail report
 
 ![Test-plan detail report](docs/images/test-plan-detail-preview.svg)
 
-This reference illustrates the case-level coverage/precondition sections and the action/data/expected/actual/status table.
+Illustrates coverage and precondition sections alongside the action, data, expected result, actual result, and status detail table. Preconditions are labelled as not configured where the current YAML case schema does not define them.
 
-### 6. Terminal execution output
-
-![Terminal execution output](docs/images/terminal-report.svg)
-
-For the full explanation of implemented behavior and the differences from the reference UI, see [Workflow and Report Dashboard](docs/WORKFLOW_AND_REPORTS.md).
+For implementation details and an explanation of what is currently functional, see [Workflow and Report Dashboard](docs/WORKFLOW_AND_REPORTS.md).
 
 ## Security boundaries
 
