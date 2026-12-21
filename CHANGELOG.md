@@ -3,7 +3,7 @@
 All notable project changes are documented here.
 
 ## Unreleased
-
+\n- Added a dedicated installation and quick-start guide.\n- Added structured bug-report and feature-request templates to make external contributions easier to triage.\n- Added a manual workflow that runs the local synthetic API, generates actual HTML/JSON reports, and captures a browser screenshot artifact.\n- Added a PyPI Trusted Publishing workflow that builds and validates distributions on version tags. PyPI publication requires the repository owner to configure the matching trusted publisher; no package or release is claimed by this change.\n\n
 - Added a dedicated installation and quick-start guide.
 - Added structured bug-report and feature-request templates to make external contributions easier to triage.
 - Added a manual workflow that runs the local synthetic API, generates a real HTML/JSON report, and captures a browser screenshot artifact.
