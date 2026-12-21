@@ -42,45 +42,7 @@ jobs:
           mkdir -p artifacts
           python examples/mock_api.py > /tmp/authz-demo-api.log 2>&1 &
           for attempt in $(seq 1 30); do
-            if curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/private/profile | grep -qE '^(200|401)
-              break
-            fi
-            sleep 1
-          done
-          authz-kit run examples/cases.yaml \
-            --base-url http://127.0.0.1:8080 \
-            --allow-host 127.0.0.1 \
-            --json-report artifacts/authz-report.json \
-            --html-report artifacts/authz-report.html
-          test -s artifacts/authz-report.html
-
-      - name: Capture browser screenshot of generated report
-        working-directory: source
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          from playwright.sync_api import sync_playwright
-
-          report = Path("artifacts/authz-report.html").resolve()
-          screenshot = Path("artifacts/authz-report.png").resolve()
-          with sync_playwright() as playwright:
-              browser = playwright.chromium.launch()
-              page = browser.new_page(viewport={"width": 1440, "height": 1100}, device_scale_factor=1)
-              page.goto(report.as_uri(), wait_until="networkidle")
-              page.screenshot(path=str(screenshot), full_page=True)
-              browser.close()
-          PY
-
-      - name: Upload real report, JSON results, and screenshot
-        uses: actions/upload-artifact@v4
-        with:
-          name: authz-regression-kit-real-report-preview
-          path: |
-            source/artifacts/authz-report.html
-            source/artifacts/authz-report.json
-            source/artifacts/authz-report.png
-          if-no-files-found: error
-; then
+            if curl --silent http://127.0.0.1:8080/api/private/profile >/dev/null; then
               break
             fi
             sleep 1
