@@ -1,0 +1,43 @@
+name: Bug report
+description: Report a reproducible defect in AuthZ Regression Kit.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include credentials, customer data, private endpoints, or real API responses. Reproduce issues with the included mock API or synthetic fixtures.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the observed behavior and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Provide the smallest safe reproduction using synthetic data.
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "3.12"
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: AuthZ Regression Kit version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized output
+      description: Remove tokens, personal data, hostnames, and private response content before posting.
+    validations:
+      required: false

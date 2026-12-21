@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest a focused improvement to the toolkit.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What task is difficult or currently unsupported?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the smallest useful change and an example of how it would work.
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security and compatibility considerations
+      description: Could this affect target allow-listing, TLS verification, credentials, redirects, or the read-only request policy?
+    validations:
+      required: false

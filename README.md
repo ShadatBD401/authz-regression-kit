@@ -145,7 +145,7 @@ Illustrates the case-level result and expected-versus-actual outcome presentatio
 
 Illustrates coverage and precondition sections alongside the action, data, expected result, actual result, and status detail table. Preconditions are labelled as not configured where the current YAML case schema does not define them.
 
-For implementation details and an explanation of what is currently functional, see [Workflow and Report Dashboard](docs/WORKFLOW_AND_REPORTS.md).
+For implementation details and an explanation of what is currently functional, see [Workflow and Report Dashboard](docs/WORKFLOW_AND_REPORTS.md). To capture a browser screenshot from an actual synthetic CLI run, manually run the [Report Preview workflow](.github/workflows/report-preview.yml) and download its HTML, JSON, and PNG artifacts from the Actions run.
 
 ## Security boundaries
 
@@ -171,6 +171,7 @@ CI runs on pushes and pull requests. The workflow tests Python 3.10–3.13 and r
 
 ## Documentation
 
+- [Installation and Quick Start](docs/INSTALLATION.md)
 - [Repository profile, GitHub About setup, release/package guidance, and contributor onboarding](PROJECT_PROFILE.md)
 
 - [Workflow and report dashboard guide](docs/WORKFLOW_AND_REPORTS.md)
