@@ -4,6 +4,13 @@ All notable project changes are documented here.
 
 ## Unreleased
 
+- Added a dedicated installation and quick-start guide.
+- Added structured bug-report and feature-request templates to make external contributions easier to triage.
+- Added a manual workflow that runs the local synthetic API, generates a real HTML/JSON report, and captures a browser screenshot artifact.
+- Added a PyPI Trusted Publishing workflow that builds and validates distributions on version tags. PyPI publication requires the repository owner to configure the matching trusted publisher; no package or release is claimed by this change.
+
+## Unreleased
+
 ### v0.3.0 development candidate
 - Added optional standalone HTML reports with HTML escaping and response-header assertions.
 - Added YAML role-matrix expansion for explicit cross-account tests using synthetic identities.
