@@ -1,0 +1,82 @@
+name: Generate real HTML report screenshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download source archive
+        env:
+          SOURCE_REF: ${{ github.sha }}
+        run: |
+          curl --fail --location --retry 3 \
+            "https://github.com/${GITHUB_REPOSITORY}/archive/${SOURCE_REF}.tar.gz" \
+            --output source.tar.gz
+          mkdir source
+          tar -xzf source.tar.gz --strip-components=1 -C source
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install project and browser tooling
+        working-directory: source
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]" playwright
+
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run synthetic API and generate actual report
+        working-directory: source
+        env:
+          TEST_USER_A_TOKEN: demo-user-token
+        run: |
+          mkdir -p artifacts
+          python examples/mock_api.py > /tmp/authz-demo-api.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8080/api/private/profile >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          authz-kit run examples/cases.yaml \
+            --base-url http://127.0.0.1:8080 \
+            --allow-host 127.0.0.1 \
+            --json-report artifacts/authz-report.json \
+            --html-report artifacts/authz-report.html
+          test -s artifacts/authz-report.html
+
+      - name: Capture browser screenshot of generated report
+        working-directory: source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+
+          report = Path("artifacts/authz-report.html").resolve()
+          screenshot = Path("artifacts/authz-report.png").resolve()
+          with sync_playwright() as playwright:
+              browser = playwright.chromium.launch()
+              page = browser.new_page(viewport={"width": 1440, "height": 1100}, device_scale_factor=1)
+              page.goto(report.as_uri(), wait_until="networkidle")
+              page.screenshot(path=str(screenshot), full_page=True)
+              browser.close()
+          PY
+
+      - name: Upload real report, JSON results, and screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: authz-regression-kit-real-report-preview
+          path: |
+            source/artifacts/authz-report.html
+            source/artifacts/authz-report.json
+            source/artifacts/authz-report.png
+          if-no-files-found: error
